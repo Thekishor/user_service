@@ -158,7 +158,7 @@ export const getNoteByIdService = async (
     }
 
     await AuditLog.create({
-        action: AUDIT_ACTION.GET_NOTE_BY_ID,
+        action: AUDIT_ACTION.GET_NOTE,
         user: userId,
         resource: AUDIT_RESOURCE.NOTE,
         resourceId: note._id,
@@ -174,6 +174,34 @@ export const getNoteByIdService = async (
 
     return result;
 };
+
+export const deleteNoteByIdService = async (
+    noteId: string,
+    metadata: AuditMetadata,
+    userId: string
+) => {
+
+    if (!mongoose.Types.ObjectId.isValid(noteId)) {
+        throw new AppError("Invalid note ID format", 400, "INVALID_NOTE_ID");
+    }
+
+    const note = await Note.findOne({ _id: noteId, userId });
+
+    if (!note) {
+        throw new AppError("Note not found", 404, "NOTE_NOT_FOUND");
+    }
+
+    await Note.deleteOne({ _id: noteId, userId });
+
+    await AuditLog.create({
+        action: AUDIT_ACTION.DELETE_NOTE,
+        user: userId,
+        resource: AUDIT_RESOURCE.NOTE,
+        resourceId: note._id,
+        ip: metadata.ipAddress,
+        userAgent: metadata.userAgent,
+    });
+}
 
 export function mapNotesToNoteResponse(notes: INotes) {
     return {
