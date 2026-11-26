@@ -193,6 +193,10 @@ export const deleteNoteByIdService = async (
 
     await Note.deleteOne({ _id: noteId, userId });
 
+    // remove cache data
+    const key = `notes:all:${userId}:*}`;
+    await redisOperation.del(key);
+
     await AuditLog.create({
         action: AUDIT_ACTION.DELETE_NOTE,
         user: userId,
