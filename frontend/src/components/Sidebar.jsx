@@ -1,6 +1,14 @@
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/AppContext";
-import { LayoutDashboard, User, Lock, Activity, LogOut, X } from "lucide-react";
+import {
+  LayoutDashboard,
+  User,
+  StickyNote,
+  Lock,
+  Activity,
+  LogOut,
+  X,
+} from "lucide-react";
 
 const Sidebar = ({ isOpen, onClose }) => {
   const { logout, logoutAll } = useAuth();
@@ -11,6 +19,7 @@ const Sidebar = ({ isOpen, onClose }) => {
 
   const navLinks = [
     { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, end: true },
+    { to: "/dashboard/notes", label: "Notes", icon: StickyNote },
     { to: "/dashboard/profile", label: "Profile", icon: User },
     { to: "/dashboard/change-password", label: "Change Password", icon: Lock },
     { to: "/dashboard/audit-logs", label: "User Activity", icon: Activity },

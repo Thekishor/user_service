@@ -18,6 +18,7 @@ import Profile from "./pages/Profile";
 import UserActivity from "./pages/UserActivity";
 import AdminLayout from "./layouts/AdminLayout";
 import AdminUsers from "./components/AdminUsers";
+import Notes from "./pages/Notes";
 
 const App = () => {
   return (
@@ -52,6 +53,7 @@ const App = () => {
             <Route index element={<Dashboard />} />
             <Route path="change-password" element={<ChangePassword />} />
             <Route path="profile" element={<Profile />} />
+            <Route path="notes" element={<Notes />} />
             <Route path="audit-logs" element={<UserActivity />} />
           </Route>
         </Route>
@@ -62,6 +64,7 @@ const App = () => {
             <Route index element={<Dashboard />} />
             <Route path="profile" element={<Profile />} />
             <Route path="users" element={<AdminUsers />} />
+            <Route path="notes" element={<Notes />} />
             <Route path="change-password" element={<ChangePassword />} />
             <Route path="audit-logs" element={<UserActivity />} />
           </Route>

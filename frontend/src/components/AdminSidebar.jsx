@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   User,
   Users,
+  StickyNote,
   Lock,
   Activity,
   LogOut,
@@ -25,6 +26,7 @@ const AdminSidebar = ({ isOpen, onClose }) => {
       icon: LayoutDashboard,
       end: true,
     },
+    { to: "/admin/dashboard/notes", label: "Notes", icon: StickyNote },
     { to: "/admin/dashboard/profile", label: "Profile", icon: User },
     { to: "/admin/dashboard/users", label: "Users", icon: Users },
     {

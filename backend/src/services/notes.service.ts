@@ -103,11 +103,9 @@ export const getAllNotesService = async (
         });
 
         return {
-            response: {
-                notes: [],
-                totalNotes: 0,
-                totalPages: 0,
-            }
+            notes: [],
+            totalNotes: 0,
+            totalPages: 0,
         };
     }
 
@@ -194,8 +192,10 @@ export const deleteNoteByIdService = async (
     await Note.deleteOne({ _id: noteId, userId });
 
     // remove cache data
-    const key = `notes:all:${userId}:*}`;
-    await redisOperation.del(key);
+    await Promise.all([
+        redisOperation.del(`notes:all:${userId}:*`),
+        redisOperation.del(`notes:single:${userId}:${noteId}`),
+    ]);
 
     await AuditLog.create({
         action: AUDIT_ACTION.DELETE_NOTE,

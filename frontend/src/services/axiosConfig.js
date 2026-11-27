@@ -21,7 +21,8 @@ export const API_ENDPOINTS = {
     AUDIT_LOGS: "/api/v1/auth/audit-logs",
     PROFILE: "/api/v1/auth/profile",
     GET_ALL_USERS: "/api/v1/admin/users",
-    DELETE_USER: "/api/v1/admin/users"
+    DELETE_USER: "/api/v1/admin/users",
+    NOTES: "/api/v1/notes",
 }
 
 export default axiosConfig;

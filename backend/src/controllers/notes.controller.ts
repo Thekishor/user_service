@@ -46,7 +46,7 @@ export const getAllNotesHandler =
             const query = res.locals.query as PaginationQuery;
             const { skip, limit, search, orderBy } = parseQuery(query);
 
-            const { result } = await getAllNotesService(
+            const { notes, totalNotes, totalPages } = await getAllNotesService(
                 userId,
                 metadata,
                 skip,
@@ -58,9 +58,9 @@ export const getAllNotesHandler =
             return res.status(200).json({
                 status: "success",
                 message: "Notes retrieved successfully",
-                notes: result.notes,
-                totalNotes: result.totalNotes,
-                totalPages: result.totalPages
+                notes,
+                totalNotes,
+                totalPages,
             });
         } catch (error) {
             logError("Failed to retrieve notes", error);
