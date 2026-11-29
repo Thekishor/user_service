@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const phoneRegex = /^(97[01456]|98[012456])\d{7}$/;
 const passwordRegex =
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,20}$/;
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#/])[A-Za-z\d@$!%*?&#/]{8,20}$/;
 
 const passwordField = z
     .string()
@@ -75,10 +75,10 @@ export const profileSchema = z.object({
 
 // Create note schema
 export const noteSchema = z.object({
-  title: z.string().trim().min(1, "Title is required").max(150, "Title cannot exceed 150 characters"),
-  content: z.string().trim().min(1, "Content is required"),
-  color: z.enum(["default", "yellow", "blue", "green", "pink", "purple"]).default("default"),
-  tags: z.array(z.string().trim().min(1).max(30)).max(10, "Maximum 10 tags allowed").default([]),
+    title: z.string().trim().min(1, "Title is required").max(150, "Title cannot exceed 150 characters"),
+    content: z.string().trim().min(1, "Content is required"),
+    color: z.enum(["default", "yellow", "blue", "green", "pink", "purple"]).default("default"),
+    tags: z.array(z.string().trim().min(1).max(30)).max(10, "Maximum 10 tags allowed").default([]),
 });
 
 // Pagination schema
