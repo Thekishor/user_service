@@ -222,10 +222,23 @@ const Notes = () => {
         <button
           type="button"
           onClick={() => setShowForm((prev) => !prev)}
-          className="inline-flex items-center gap-2 self-start rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-slate-800 active:scale-95 sm:self-auto"
+          className={`inline-flex items-center gap-2 self-start rounded-xl px-4 py-2.5 text-sm font-medium shadow-sm transition active:scale-95 sm:self-auto ${
+            showForm
+              ? "bg-slate-200 text-slate-700 hover:bg-slate-300"
+              : "bg-slate-900 text-white hover:bg-slate-800"
+          }`}
         >
-          <Plus className="h-4 w-4" />
-          <span>{showForm ? "Close Form" : "New Note"}</span>
+          {showForm ? (
+            <>
+              <X className="h-4 w-4" />
+              Close Form
+            </>
+          ) : (
+            <>
+              <Plus className="h-4 w-4" />
+              New Note
+            </>
+          )}
         </button>
       </div>
 
