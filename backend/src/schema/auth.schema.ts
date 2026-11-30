@@ -1,8 +1,7 @@
 import { z } from "zod";
 
 const phoneRegex = /^(97[01456]|98[012456])\d{7}$/;
-const passwordRegex =
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#/])[A-Za-z\d@$!%*?&#/]{8,20}$/;
+const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,20}$/;
 
 const passwordField = z
     .string()
