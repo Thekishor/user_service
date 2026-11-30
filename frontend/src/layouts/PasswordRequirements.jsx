@@ -3,24 +3,28 @@ import { Check, Circle } from "lucide-react";
 const PasswordRequirements = ({ password }) => {
   const requirements = [
     {
-      label: "8-20 characters",
+      label: "8–20 characters",
       valid: password.length >= 8 && password.length <= 20,
     },
     {
-      label: "One lowercase letter",
+      label: "One lowercase letter (a-z)",
       valid: /[a-z]/.test(password),
     },
     {
-      label: "One uppercase letter",
+      label: "One uppercase letter (A-Z)",
       valid: /[A-Z]/.test(password),
     },
     {
-      label: "One number",
+      label: "One number (0-9)",
       valid: /\d/.test(password),
     },
     {
-      label: "One special character (@$!%*?&#)",
-      valid: /[@$!%*?&#]/.test(password),
+      label: "One special character (e.g. @, #, $, !, %, &, *, ?, _, -)",
+      valid: /[^A-Za-z0-9\s]/.test(password),
+    },
+    {
+      label: "No spaces",
+      valid: password.length > 0 && !/\s/.test(password),
     },
   ];
 
