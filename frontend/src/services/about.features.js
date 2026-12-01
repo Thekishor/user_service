@@ -1,3 +1,4 @@
+
 import {
   ShieldCheck,
   MailCheck,
@@ -8,9 +9,11 @@ import {
   LockKeyhole,
   MonitorSmartphone,
   UserPlus,
-  LogOut,
   RefreshCw,
   CloudUpload,
+  NotebookPen,
+  Radio,
+  Mail,
 } from "lucide-react";
 
 export const features = [
@@ -25,7 +28,7 @@ export const features = [
   {
     title: "Secure Authentication",
     description:
-      "Secure login and authentication using access and refresh tokens.",
+      "Secure login using JWT access and refresh tokens.",
     icon: ShieldCheck,
     color: "text-indigo-600",
     bg: "bg-indigo-100",
@@ -33,7 +36,7 @@ export const features = [
   {
     title: "Email Verification",
     description:
-      "Verify user email addresses before activating accounts.",
+      "Verify user email addresses through secure email workflows.",
     icon: MailCheck,
     color: "text-violet-600",
     bg: "bg-violet-100",
@@ -41,7 +44,7 @@ export const features = [
   {
     title: "Password Recovery",
     description:
-      "Secure forgot-password and password reset workflow.",
+      "Recover accounts through secure forgot-password and reset workflows.",
     icon: KeyRound,
     color: "text-amber-600",
     bg: "bg-amber-100",
@@ -49,7 +52,7 @@ export const features = [
   {
     title: "Profile Management",
     description:
-      "Users can update their profile information and profile image.",
+      "Update personal information and manage account profiles.",
     icon: UserRound,
     color: "text-emerald-600",
     bg: "bg-emerald-100",
@@ -57,7 +60,7 @@ export const features = [
   {
     title: "Profile Image Upload",
     description:
-      "Upload and manage profile images using cloud storage.",
+      "Upload and manage profile images using Cloudinary storage.",
     icon: CloudUpload,
     color: "text-cyan-600",
     bg: "bg-cyan-100",
@@ -65,23 +68,23 @@ export const features = [
   {
     title: "Session Management",
     description:
-      "Track active user sessions and manage authenticated devices.",
+      "Track active sessions and manage authenticated devices.",
     icon: MonitorSmartphone,
     color: "text-pink-600",
     bg: "bg-pink-100",
   },
   {
-    title: "Logout Management",
+    title: "Real-Time Logout",
     description:
-      "Securely logout from the current session or all devices.",
-    icon: LogOut,
+      "Synchronize logout across connected browser windows using Socket.IO.",
+    icon: Radio,
     color: "text-red-600",
     bg: "bg-red-100",
   },
   {
     title: "Token Refresh",
     description:
-      "Maintain authenticated sessions using secure token refresh.",
+      "Maintain authenticated sessions through secure token rotation.",
     icon: RefreshCw,
     color: "text-teal-600",
     bg: "bg-teal-100",
@@ -89,23 +92,39 @@ export const features = [
   {
     title: "Admin User Management",
     description:
-      "Administrators can view and manage registered users.",
+      "Allow administrators to view and manage registered users.",
     icon: Users,
     color: "text-fuchsia-600",
     bg: "bg-fuchsia-100",
+  },
+  {
+    title: "Notes Management",
+    description:
+      "Create, retrieve, and delete personal notes through an integrated notes module.",
+    icon: NotebookPen,
+    color: "text-amber-600",
+    bg: "bg-amber-100",
+  },
+  {
+    title: "Background Email Processing",
+    description:
+      "Process transactional emails asynchronously using BullMQ and Resend.",
+    icon: Mail,
+    color: "text-sky-600",
+    bg: "bg-sky-100",
   },
   {
     title: "Audit Log Tracking",
     description:
       "Record important authentication and account activities.",
     icon: ClipboardList,
-    color: "text-sky-600",
-    bg: "bg-sky-100",
+    color: "text-slate-600",
+    bg: "bg-slate-100",
   },
   {
     title: "Security Controls",
     description:
-      "Rate limiting and account protection help prevent abuse.",
+      "Protect API endpoints using Redis-backed rate limiting and brute-force protection.",
     icon: LockKeyhole,
     color: "text-orange-600",
     bg: "bg-orange-100",

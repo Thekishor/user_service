@@ -13,24 +13,27 @@ const About = () => {
         </p>
 
         <div className="mt-10 space-y-6">
-          {/* About */}
-          <div className="group rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 transition duration-150 hover:-translate-y-0.5 hover:shadow-md">
-            <h2 className="text-xl font-semibold text-slate-800 transition duration-150 group-hover:text-slate-900">
-              What is this application?
-            </h2>
+          
+        {/* About */}
+        <div className="group rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition duration-150 hover:-translate-y-0.5 hover:shadow-md sm:p-8">
+          <h2 className="text-xl font-semibold text-slate-800 transition duration-150 group-hover:text-slate-900">
+            What is this application?
+          </h2>
 
-            <p className="mt-3 leading-7 text-slate-600">
-              This application is a full-stack user management and
-              authentication system designed to provide secure account
-              management. Users can register, log in, verify their email,
-              recover their password, and manage their profile information.
-            </p>
+          <p className="mt-3 leading-7 text-slate-600">
+            This is a full-stack user management platform designed to provide
+            secure account management and administrative control. Users can
+            register, verify their email, authenticate securely, recover their
+            accounts, manage their profiles, and maintain their sessions.
+          </p>
 
-            <p className="mt-4 leading-7 text-slate-600">
-              It also includes administrative features for managing users and
-              monitoring account activity.
-            </p>
-          </div>
+          <p className="mt-4 leading-7 text-slate-600">
+            The platform also includes dedicated Admin and User dashboards,
+            real-time logout across connected browser windows, background
+            email processing, and a Notes Management module for creating,
+            retrieving, and managing personal notes.
+          </p>
+        </div>
 
           {/* Features */}
           <div className="rounded-2xl border border-indigo-100 bg-indigo-50 p-6 shadow-lg sm:p-10">
