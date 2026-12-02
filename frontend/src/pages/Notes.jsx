@@ -53,7 +53,7 @@ const Notes = () => {
     defaultValues: {
       title: "",
       content: "",
-      color: "default",
+      color: "white",
       tags: "",
     },
   });
@@ -310,12 +310,11 @@ const Notes = () => {
                 {...register("color")}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-50"
               >
-                <option value="default">Default (White)</option>
-                <option value="yellow">Yellow</option>
-                <option value="blue">Blue</option>
-                <option value="green">Green</option>
-                <option value="pink">Pink</option>
-                <option value="purple">Purple</option>
+                {Object.entries(CARD_COLORS).map(([value, color]) => (
+                  <option key={value} value={value}>
+                    {color.label}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -447,7 +446,7 @@ const Notes = () => {
             <article
               key={note.id}
               className={`group relative flex min-h-52 flex-col rounded-2xl border p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md ${
-                CARD_COLORS[note.color] || CARD_COLORS.default
+                (CARD_COLORS[note.color] || CARD_COLORS.white).className
               }`}
             >
               {/* Card Header */}
@@ -544,7 +543,8 @@ const Notes = () => {
           <div
             className={`w-full max-w-lg overflow-hidden rounded-2xl border shadow-2xl ${
               selectedNote
-                ? CARD_COLORS[selectedNote.color] || CARD_COLORS.default
+                ? (CARD_COLORS[selectedNote.color] || CARD_COLORS.white)
+                    .className
                 : "border-slate-200 bg-white"
             }`}
           >

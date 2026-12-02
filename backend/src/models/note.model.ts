@@ -21,7 +21,7 @@ const noteSchema = new Schema({
 
     color: {
         type: String,
-        default: "default",
+        default: "white",
     },
 
     isPinned: {

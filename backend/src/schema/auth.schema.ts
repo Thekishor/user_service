@@ -76,7 +76,23 @@ export const profileSchema = z.object({
 export const noteSchema = z.object({
     title: z.string().trim().min(1, "Title is required").max(150, "Title cannot exceed 150 characters"),
     content: z.string().trim().min(1, "Content is required"),
-    color: z.enum(["default", "yellow", "blue", "green", "pink", "purple"]).default("default"),
+    color: z
+        .enum([
+            "white",
+            "yellow",
+            "blue",
+            "green",
+            "pink",
+            "purple",
+            "orange",
+            "red",
+            "indigo",
+            "teal",
+            "cyan",
+            "lime",
+            "slate",
+        ])
+        .default("white"),
     tags: z.array(z.string().trim().min(1).max(30)).max(10, "Maximum 10 tags allowed").default([]),
 });
 
