@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { verifyEmail } from "../services/authService";
 import AuthLayout from "../layouts/AuthLayout";
-import { Check, X } from "lucide-react";
+import { Check, X, LoaderCircle } from "lucide-react";
 
 const VerifyEmail = () => {
   const [searchParams] = useSearchParams();
@@ -46,19 +46,26 @@ const VerifyEmail = () => {
       <div className="py-6 text-center">
         {/* verifying email */}
         {status === "verifying" && (
-          <>
-            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-blue-50">
-              <div className="h-8 w-8 animate-spin rounded-full border-3 border-blue-100 border-t-blue-600" />
+          <div className="animate-in fade-in duration-500">
+            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br from-blue-50 to-indigo-100 shadow-sm">
+              <LoaderCircle className="h-9 w-9 animate-spin text-blue-600" />
             </div>
 
-            <h1 className="text-2xl font-bold text-slate-800">
-              Verifying your email...
+            <h1 className="text-2xl font-bold tracking-tight text-slate-800">
+              Verifying your email
             </h1>
 
-            <p className="mt-2 text-sm text-slate-500">
-              Please wait while we confirm your email address.
+            <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-slate-500">
+              We're confirming your email address. This will only take a moment.
             </p>
-          </>
+
+            <div className="mx-auto mt-5 flex items-center justify-center gap-2">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-500" />
+              <span className="text-xs font-medium text-blue-600">
+                Please wait...
+              </span>
+            </div>
+          </div>
         )}
 
         {/* verifying success */}
