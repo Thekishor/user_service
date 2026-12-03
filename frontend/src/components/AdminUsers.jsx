@@ -27,6 +27,7 @@ const AdminUsers = () => {
   // Calculate number of pages
   const totalPages = Math.ceil(usersData.totalUsers / limit);
   const totalUsers = usersData?.totalUsers ?? 0;
+  const activeUsers = usersData.activeUsers;
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -71,6 +72,7 @@ const AdminUsers = () => {
         ...prev,
         users: prev.users.filter((user) => user.id !== userId),
         totalUsers: prev.totalUsers - 1,
+        activeUsers: prev.activeUsers - 1,
       }));
 
       setSelectedUser(null);
@@ -102,7 +104,7 @@ const AdminUsers = () => {
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
           <p className="text-sm font-medium text-slate-500">Active Users</p>
           <p className="mt-2 text-3xl font-bold text-green-600">
-            {Math.max(usersData.activeUsers ?? 0, 0)}
+            {Math.max(activeUsers ?? 0, 0)}
           </p>
         </div>
         {/* Inactive Users */}
