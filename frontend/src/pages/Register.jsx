@@ -9,6 +9,7 @@ import { registerUser } from "../services/authService";
 import { toast } from "sonner";
 import { LoaderCircle } from "lucide-react";
 import { handleApiError } from "../utils/handleApiError";
+import PhoneInputField from "../components/PhoneInputField";
 
 const Register = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -17,6 +18,7 @@ const Register = () => {
   const isNavigationDisabled = isLoading;
 
   const {
+    control,
     register,
     handleSubmit,
     setError,
@@ -88,13 +90,10 @@ const Register = () => {
             autoComplete="email"
             errors={errors}
           />
-          <InputField
+          <PhoneInputField
             label="Mobile"
             name="phone"
-            register={register}
-            type="tel"
-            placeholder="Mobile number"
-            autoComplete="tel"
+            control={control}
             errors={errors}
           />
           <InputField

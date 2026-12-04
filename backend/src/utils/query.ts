@@ -1,4 +1,4 @@
-import { PaginationQuery } from "../schema/auth.schema";
+import { PaginationQuery } from "../schema/model.schema";
 
 export function parseQuery(query: PaginationQuery) {
     return {

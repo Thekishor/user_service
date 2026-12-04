@@ -3,7 +3,7 @@ import { getUsersService, deleteUser } from "../services/user.service.js";
 import { AppError } from "../utils/AppError.js";
 import { logError } from "../config/logger.js";
 import { getRequestMetadata } from "./auth.controller.js";
-import { PaginationQuery } from "../schema/auth.schema.js";
+import { PaginationQuery } from "../schema/model.schema.js";
 import { parseQuery } from "../utils/query.js";
 
 export const getAllUser =

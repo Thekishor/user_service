@@ -1,6 +1,6 @@
 import { AuditLog, AuditMetadata } from "../models/auditLogSchema.model.js";
 import { Note } from "../models/note.model.js";
-import { NoteDto } from "../schema/auth.schema.js";
+import { NoteDto } from "../schema/model.schema.js";
 import mongoose from "mongoose";
 import { AUDIT_ACTION, AUDIT_RESOURCE } from "../utils/enum.values.js";
 import { INotes } from "../types/express";

@@ -3,7 +3,7 @@ import verifyToken from "../middleware/auth.middleware.js";
 import { roleMiddleware } from "../middleware/role.middleware.js";
 import { deleteUserHandler, getAllUser } from "../controllers/user.controller.js";
 import { validateQuery } from "../middleware/validate.middleware.js";
-import { paginationSchema } from "../schema/auth.schema.js";
+import { paginationSchema } from "../schema/model.schema.js";
 
 const adminRouter = Router();
 

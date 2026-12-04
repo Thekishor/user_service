@@ -13,7 +13,7 @@ import {
 } from "../controllers/auth.controller.js";
 import verifyToken from "../middleware/auth.middleware.js";
 import { validateQuery, validateRequest } from "../middleware/validate.middleware.js";
-import { changePasswordSchema, loginSchema, paginationSchema, profileSchema, registerSchema, resetPasswordSchema } from "../schema/auth.schema.js";
+import { changePasswordSchema, loginSchema, paginationSchema, profileSchema, registerSchema, resetPasswordSchema } from "../schema/model.schema.js";
 import { getAllAuditLogs } from "../controllers/auditLogs.controller.js";
 import { createRateLimiters } from "../config/rate-limiter.js";
 import { upload } from "../middleware/multer.middleware.js";

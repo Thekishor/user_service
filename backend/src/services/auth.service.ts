@@ -1,4 +1,4 @@
-import { LoginDto, RegisterDto, ResetPasswordDto, ChangePasswordDto, ProfileSchemaDto } from "../schema/auth.schema.js";
+import { LoginDto, RegisterDto, ResetPasswordDto, ChangePasswordDto, ProfileSchemaDto } from "../schema/model.schema.js";
 import { User } from "../models/user.model.js";
 import { comparePassword, hashPassword, hashToken } from "../utils/hash.js";
 import { env } from "../config/env.js";
@@ -16,15 +16,22 @@ import { IUser } from "../types/express.js";
 import { redisOperation } from "../utils/redis.operation.js";
 import { getIO } from "../socket/socket.js";
 import mongoose from "mongoose";
+import { normalizePhone } from "../utils/phone.utils.js";
 
 export const register = async (data: RegisterDto, metadata: AuditMetadata) => {
 
     const { fullName, phone, email, password } = data;
 
+    const normalizedPhone = normalizePhone(phone);
+
+    if (!normalizedPhone) {
+        throw new AppError("Invalid phone number", 400, "INVALID_PHONE_NUMBER");
+    }
+
     const existingUser = await User.findOne({
         $or: [
             { email },
-            { phone }
+            { phone: normalizedPhone }
         ]
     });
 
@@ -58,7 +65,7 @@ export const register = async (data: RegisterDto, metadata: AuditMetadata) => {
 
             [createdUser] = await User.create([{
                 fullName,
-                phone,
+                phone: normalizedPhone,
                 email,
                 password: passwordHash
             }], { session });
@@ -165,9 +172,18 @@ export const login =
 
         const { identifier, password } = data;
 
-        const userId = identifier.includes("@")
-            ? await redisOperation.get(`user:login:email:${identifier}`)
-            : await redisOperation.get(`user:login:phone:${identifier}`);
+        const normalizedPhone = normalizePhone(identifier);
+        const normalizedEmail = identifier.toLowerCase();
+
+        const isEmail = identifier.includes("@");
+
+        let userId: string | null = null;
+
+        if (isEmail) {
+            userId = await redisOperation.get(`user:login:email:${normalizedEmail}`);
+        } else if (normalizedPhone) {
+            userId = await redisOperation.get(`user:login:phone:${normalizedPhone}`);
+        }
 
         if (userId) {
             await isUserLockedOut(userId);
@@ -176,8 +192,8 @@ export const login =
         const user = await User.findOne({
             $or: [
                 { email: identifier },
-                { phone: identifier },
-            ]
+                ...(normalizedPhone ? [{ phone: normalizedPhone }] : []),
+            ],
         });
 
         if (!user) {

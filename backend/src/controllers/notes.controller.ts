@@ -8,7 +8,7 @@ import {
     getAllNotesService,
     getNoteByIdService,
 } from "../services/notes.service.js";
-import { PaginationQuery } from "../schema/auth.schema.js";
+import { PaginationQuery } from "../schema/model.schema.js";
 import { parseQuery } from "../utils/query.js";
 
 export const createNoteHandler =

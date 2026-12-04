@@ -1,6 +1,6 @@
 import { z } from "zod";
+import { isValidPhone } from "../utils/phone.utils";
 
-const phoneRegex = /^(97[01456]|98[012456])\d{7}$/;
 const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,20}$/;
 
 const passwordField = z
@@ -22,25 +22,24 @@ const passwordField = z
         }
     });
 
+const phoneSchema = z
+    .string()
+    .trim()
+    .refine(isValidPhone, "Invalid phone number");
+
 export const registerSchema = z.object({
     fullName: z.string().min(3, "Full name must be at least 3 characters").max(50, "Full name must be 50 characters or less"),
     email: z.email().trim().toLowerCase(),
-    phone: z.string()
-        .min(1, "Phone number is required")
-        .transform(val => val.trim().replace(/[\s-]/g, ""))
-        .refine(val => phoneRegex.test(val), {
-            message: "Invalid phone number",
-        }),
+    phone: phoneSchema,
     password: passwordField
 });
 
 export const loginSchema = z.object({
     identifier: z.string()
-        .trim()
         .min(1, "Email or phone is required")
         .refine((value) => {
-            const email = z.email().safeParse(value.toLowerCase()).success;
-            const phone = phoneRegex.test(value);
+            const email = z.email().trim().safeParse(value.toLowerCase()).success;
+            const phone = phoneSchema.safeParse(value).success;
 
             return email || phone;
         }, {

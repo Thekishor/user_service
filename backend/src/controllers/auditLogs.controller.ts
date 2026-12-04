@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { AppError } from "../utils/AppError.js";
 import { logError } from '../config/logger.js';
 import { getAllUserAuditLogs } from '../services/auditLogs.service.js';
-import { PaginationQuery } from '../schema/auth.schema.js';
+import { PaginationQuery } from '../schema/model.schema.js';
 import { parseQuery } from "../utils/query.js";
 
 export const getAllAuditLogs =

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import verifyToken from "../middleware/auth.middleware.js";
 import { validateQuery, validateRequest } from "../middleware/validate.middleware.js";
-import { noteSchema, paginationSchema } from "../schema/auth.schema.js";
+import { noteSchema, paginationSchema } from "../schema/model.schema.js";
 import {
     createNoteHandler,
     deleteNoteHandler,
