@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isValidPhone } from "../utils/phone.utils";
+import { isValidPhone } from "../utils/phone.utils.js";
 
 const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,20}$/;
 
