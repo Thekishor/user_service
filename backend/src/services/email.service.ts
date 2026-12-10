@@ -41,6 +41,7 @@ export const sendVerificationEmail = async (user: IUser) => {
                     type: "exponential",
                     delay: 5000,
                 },
+                priority: 1, // Set the priority of the job (lower number means higher priority)
             }
         );
 
@@ -87,6 +88,7 @@ export const sendResetPasswordEmail = async (user: IUser) => {
                 type: "exponential",
                 delay: 5000,
             },
+            priority: 1,
         });
     } catch (error) {
         logError("Failed to queue reset password email:", error);

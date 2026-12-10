@@ -18,7 +18,7 @@ const worker = new Worker(
                 html,
             );
 
-            logger.info(`Verification email sent to ${job.data.email}`);
+            logger.info(`Verification email sent to ${job.data.email} at ${new Date().toISOString()} with job ID: ${job.id}`);
         }
 
 
@@ -31,25 +31,27 @@ const worker = new Worker(
                 "Reset Password",
                 html
             );
+            logger.info(`Reset password email sent to ${job.data.email} at ${new Date().toISOString()} with job ID: ${job.id}`);
         }
     },
     {
         connection: bullmqRedis,
+        concurrency: 5, // Set the number of concurrent jobs the worker can process
     },
 );
 
 worker.on("ready", () => {
-    logger.info(`Email worker is ready`);
+    logger.info(`Email worker is ready at ${new Date().toISOString()}`);
 })
 
 worker.on("completed", (job) => {
-    logger.info(`Job ${job.id} completed`);
+    logger.info(`Job ${job.id} completed at ${new Date().toISOString()}`);
 });
 
 worker.on("failed", (job, error) => {
-    logError(`Job ${job?.id} failed:`, error);
+    logError(`Job ${job?.id} failed at ${new Date().toISOString()}:`, error);
 });
 
 worker.on("error", (error) => {
-    logError(`Worker error:`, error);
+    logError(`Worker error at ${new Date().toISOString()}:`, error);
 })
