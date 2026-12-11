@@ -209,5 +209,6 @@ user-service/
 
 ## Author
 
-**Your Name**
+**Kishor Pandey**
+Backend-focused Full-Stack Developer (Node.js / Express, Java / Spring Boot, TypeScript, MongoDB, Redis, docker, github)
 [LinkedIn](https://www.linkedin.com/in/kishor-pandey-209a9323b/) · [GitHub](https://github.com/Thekishor) · [Email](mailto:kishorpandey981@gmail.com)
