@@ -7,10 +7,7 @@ A full-stack user management and notes platform with secure authentication, role
 
 > The backend runs on a free Render plan, so the **first load may take about seconds** while the server wakes up.
 
-**Demo login (test account):**
-
-- Email: `kishorpandey981@gmail.com`
-- Password: `password`
+**Try it:** [Register](https://user-service-bay.vercel.app/register) with your own email. A verification link will be sent to your inbox (check spam if you don't see it), then log in.
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=000)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=fff)
@@ -209,6 +206,12 @@ user-service/
 
 ## Author
 
-**Kishor Pandey**
-Backend-focused Full-Stack Developer (Node.js / Express, Java / Spring Boot, TypeScript, MongoDB, Redis, docker, github)
+**Kishor Pandey** · Backend-focused Full-Stack Developer
+
+**Backend:** Node.js, Express, TypeScript, Java, Spring Boot, Spring Data JPA, Hibernate
+**Databases:** MongoDB, PostgreSQL (Neon), MySQL, Redis, Prisma, Mongoose
+**Queues & Cloud:** BullMQ, AWS S3, AWS RDS
+**Tools:** Docker, Git, DBeaver, Postman
+**Frontend:** React, Tailwind CSS
+
 [LinkedIn](https://www.linkedin.com/in/kishor-pandey-209a9323b/) · [GitHub](https://github.com/Thekishor) · [Email](mailto:kishorpandey981@gmail.com)
