@@ -1,8 +1,8 @@
 import { Request, Response, NextFunction } from "express";
 import crypto from "node:crypto";
-import { logError } from "../config/logger";
-import { AppError } from "../utils/AppError";
-import { redis } from "../config/redis.config";
+import { logError } from "../config/logger.js";
+import { AppError } from "../utils/AppError.js";
+import { redis } from "../config/redis.config.js";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const IN_PROGRESS_TTL = 60;
