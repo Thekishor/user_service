@@ -1,98 +1,165 @@
-# KIKO — Full-Stack User Management & Notes Platform
+# KIKO
 
-A production-structured full-stack authentication, RBAC administration, and personal notes platform built with **React 19**, **Tailwind CSS v4**, **Node.js / Express**, **TypeScript**, **MongoDB**, **Redis Cloud**, **BullMQ**, and **Socket.IO**.
+A full-stack user management and notes platform with secure authentication, role-based access control, background email jobs, and real-time logout across devices.
 
-**Live Demo:** [user-service-bay.vercel.app](https://user-service-bay.vercel.app/) · **API Host:** `https://user-service-backend-1upu.onrender.com`
+**Live Demo:** [user-service-bay.vercel.app](https://user-service-bay.vercel.app/)
+**API:** `https://user-service-backend-1upu.onrender.com`
 
-![React](https://img.shields.io/badge/React-19.2-61DAFB?style=flat-square&logo=react&logoColor=000)
-![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=fff)
-![Express](https://img.shields.io/badge/Express-4.22-000000?style=flat-square&logo=express)
-![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_9.6-47A248?style=flat-square&logo=mongodb&logoColor=fff)
-![Redis](https://img.shields.io/badge/Redis_Cloud-Cache_%26_Queues-DC382D?style=flat-square&logo=redis&logoColor=fff)
-![Socket.IO](https://img.shields.io/badge/Socket.IO-4.8-010101?style=flat-square&logo=socketdotio)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=fff)
+> The backend runs on a free Render plan, so the **first load may take about seconds** while the server wakes up.
 
-**Contents:** [Highlights](#engineering-highlights) · [Architecture](#system-architecture) · [Core Modules](#core-modules) · [API](#api-endpoints) · [Structure](#project-structure) · [Stack](#tech-stack) · [Setup](#getting-started) · [Deployment](#deployment)
+**Demo login (test account):**
+
+- Email: `kishorpandey981@gmail.com`
+- Password: `password`
+
+![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=000)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=fff)
+![Express](https://img.shields.io/badge/Express-000000?style=flat-square&logo=express)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=fff)
+![Redis](https://img.shields.io/badge/Redis-DC382D?style=flat-square&logo=redis&logoColor=fff)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?style=flat-square&logo=socketdotio)
 
 ---
 
-## Engineering Highlights
+## Screenshots
 
-| Area | Implemented Solution |
+| Register | Login |
 | --- | --- |
-| **Dual-JWT & Rotation** | `10m` in-memory access tokens paired with `7d` `httpOnly` refresh cookies; SHA-256 `refreshTokenHash` in MongoDB `Session` rotates on every `/refresh-token` request. |
-| **Instant Revocation** | Single-device logout blacklists the token `jti` in Redis (`jwt:blacklisted:<jti>`); `logout-all` deletes sessions and increments `user.tokenVersion`. |
-| **Brute-Force & Rate Limits** | Redis-backed `express-rate-limit` (global `1000/min`, login `20/15m`, register `5/15m`) plus per-account lockout after 5 failed logins (`15m` TTL, HTTP `429`). |
-| **Real-Time Global Logout** | JWT-authenticated Socket.IO rooms (`user:<userId>`) broadcast `logout-all`, `password-reset`, and `password-changed` events across open browser windows. |
-| **Async Email Queue** | BullMQ `"email"` queue (`ioredis`) dispatches verification & reset emails via Resend with `3` attempts, 5s exponential backoff, and hourly `node-cron` cleanup. |
-| **Notes Service & Model** | User-scoped `Note` schema & service with MongoDB transactions, Redis caching (`300s` TTL), regex search, sorting, pagination, and a single-page React UI. |
-| **Media & Observability** | `multer` (`1 MB` limit) + Cloudinary profile uploads with stale-asset cleanup, `AuditLog` tracking, and Winston daily-rotating JSON logs. |
+| ![Register](./docs/register.png) | ![Login](./docs/login.png) |
+
+| Email Verification | User Dashboard |
+| --- | --- |
+| ![Email Verification](./docs/verify%20email.png) | ![User Dashboard](./docs/user%20dashboard.png) |
+
+| Admin Dashboard | Notes |
+| --- | --- |
+| ![Admin Dashboard](./docs//admin%20dashboard.png) | ![Notes](./docs/notes.png) |
 
 ---
 
-## System Architecture
+## Features
+
+- **Secure authentication:** register, email verification link (24h), login with email or phone, forgot and reset password, change password.
+- **Session security:** short-lived access token plus `httpOnly` refresh cookie that rotates on every refresh. Logout instantly invalidates the token.
+- **Logout everywhere:** "logout all devices" works in real time across open browser windows using Socket.IO.
+- **Role-based access:** separate user and admin dashboards, protected on both frontend and backend.
+- **Background emails:** verification and password reset emails are sent by a BullMQ worker with retries and backoff, so the API never waits on the email provider.
+- **Idempotent registration:** duplicate or retried register requests never create two users or two emails.
+- **Notes:** create, search, sort, paginate, and delete color-coded, tagged notes, with Redis caching.
+- **Admin tools:** searchable user list with status counts and safe (transactional) user deletion.
+- **Profile and audit:** avatar upload to Cloudinary and a personal audit log of account activity.
+- **Abuse protection:** Redis-backed rate limits and account lockout after repeated failed logins.
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| --- | --- |
+| **Frontend** | React 19, Vite, Tailwind CSS v4, React Router, React Hook Form, Zod, Axios, Socket.IO Client |
+| **Backend** | Node.js, Express, TypeScript, Mongoose, JWT, bcrypt, Zod, Helmet, Winston |
+| **Infra** | MongoDB Atlas, Redis Cloud, BullMQ, Socket.IO, Cloudinary, Resend |
+| **Testing** | Jest, k6 (load tests) |
+| **Hosting** | Vercel (frontend), Render (backend) |
+
+---
+
+## Architecture
 
 ```mermaid
 flowchart LR
-    FE["React 19 + Vite UI<br/>(Axios Interceptor + Socket.IO + BroadcastChannel)"] -->|HTTPS + httpOnly Cookie| API["Express + TypeScript API<br/>(Helmet, CORS, Redis Rate Limiters, Zod)"]
-    FE <-->|JWT WebSocket| IO["Socket.IO Server<br/>(Rooms: user:userId)"]
-    API --> Auth["verifyToken + roleMiddleware"]
-    Auth --> Services["Auth | Admin | Notes | File | Email Services"]
-    Services --> DB[("MongoDB<br/>Users, Sessions, Notes, AuditLogs")]
-    Services --> Redis[("Redis Cloud<br/>Blacklist, Lockouts, Cache, Queue")]
-    Services --> Cloud["Cloudinary<br/>(Profile Images)"]
-    Services --> IO
-    Redis <-->|BullMQ + node-cron| Worker["Email Worker"] --> Resend["Resend API"]
+    FE["React UI"] -->|HTTPS + httpOnly cookie| API["Express API"]
+    FE <-->|WebSocket| IO["Socket.IO"]
+    API --> DB[("MongoDB")]
+    API --> Redis[("Redis Cloud<br/>cache, rate limits,<br/>idempotency, queue")]
+    API --> Cloud["Cloudinary"]
+    Redis <--> Worker["BullMQ Email Worker"] --> Resend["Resend"]
+    API --> IO
 ```
 
 ---
 
-## Core Modules
+## Challenges and Solutions
 
-### Authentication, Sessions & Security
-- **Account Lifecycle**: Registration (bcrypt cost `14`, transactional `User` + `AuditLog`), 24h email verification (auto-reissues expired links), email/phone login, forgot/reset password (`15m` token), and change password.
-- **Role-Based Access Control**: Separate `user` (`/dashboard/*`) and `admin` (`/admin/dashboard/*`) route trees guarded by `ProtectedRoute` on the client and `roleMiddleware("admin")` on the backend.
-- **Session Sync**: Axios response interceptors silently refresh expired `401` tokens; `BroadcastChannel("auth_sync")` syncs same-browser tab logouts while Socket.IO syncs across devices.
-
-### Notes Service & Model
-- **Mongoose Schema (`note.model.ts`)**: Stores `userId`, `title` (required, max `150` chars), `content`, `color` (`default | yellow | blue | green | pink | purple`), `tags` (up to `10` tags, `1–30` chars each), `isPinned`, `isArchived`, and timestamps.
-- **Backend Operations (`notes.service.ts`, `notes.controller.ts`)**:
-  - `POST /api/v1/notes`: Zod-validated creation inside a MongoDB transaction with `NOTE_CREATED` audit logging and `notes:all:<userId>:*` cache invalidation.
-  - `GET /api/v1/notes`: Paginated (`limit` 1–10), searchable (`title`, `content`, `tags`), and sortable query results cached in Redis (`300s` TTL).
-  - `GET /api/v1/notes/:id`: Validates `ObjectId` and ownership (`_id` + `userId`), cached in Redis (`notes:single:<userId>:<noteId>`, `300s` TTL).
-  - `DELETE /api/v1/notes/:id`: Deletes user-owned note, clears list and single-note Redis cache keys, and logs `DELETE_NOTE`.
-- **Frontend Workspace (`Notes.jsx`)**: Single-page interface built with `react-hook-form` and Tailwind CSS supporting create, search, sort, pagination, modal detail view, and delete confirmation.
-
-### Admin Dashboard, Profile & Telemetry
-- **Admin Management**: Paginated, searchable, sortable user list with active/inactive/unverified counts cached in Redis (`600s` TTL), plus transactional user deletion across related collections.
-- **Profile Uploads**: `PUT /api/v1/auth/profile` validates image MIME types (`1 MB` max), streams buffers to Cloudinary, and deletes the previous asset.
-- **Audit & Logging**: Records security/resource actions (`AuditLog`) viewable in `/audit-logs`, alongside Winston daily rotating logs (`logs/app-%DATE%.log`, `logs/error-%DATE%.log`).
+| Problem | Solution |
+| --- | --- |
+| Double clicks, timeouts, or retries on register could create duplicate users and duplicate emails. | A Redis idempotency middleware. The frontend sends a unique `Idempotency-Key`. The first request is marked `in-progress`, then `completed` with its saved response. Repeats get the saved response instead of running again. A unique DB index stays as the final safety net. |
+| Sending emails inside the request made the API slow and fragile. | A BullMQ queue and worker with 3 attempts and exponential backoff. The API responds instantly and failed emails retry automatically. |
+| A stolen access token stays valid after logout. | The token ID (`jti`) is blacklisted in Redis on logout, and `tokenVersion` is bumped on "logout all" to invalidate every older token. |
+| Brute-force login attempts. | Redis rate limiting plus a per-account lockout after 5 failed logins. |
+| Partial data if a multi-step write fails (user plus audit log). | MongoDB transactions, so both writes succeed or neither does. |
 
 ---
 
-## API Endpoints
+## Getting Started
 
-Mounted under `/api/v1`. Protected routes require `Authorization: Bearer <accessToken>`.
+**Prerequisites:** Node.js 18+, MongoDB, Redis, and accounts for Cloudinary and Resend.
 
-| Group | Method | Endpoint | Access | Purpose |
-| --- | --- | --- | --- | --- |
-| **Auth** | `POST` | `/auth/register` | Public (`5/15m`) | Create account and enqueue verification email |
-| **Auth** | `GET` | `/auth/verify-email?token=` | Public | Verify email token and activate account |
-| **Auth** | `POST` | `/auth/login` | Public (`20/15m`) | Authenticate email/phone, set cookie, return access token |
-| **Auth** | `POST` | `/auth/refresh-token` | Cookie | Rotate refresh token and issue new access token |
-| **Auth** | `POST` | `/auth/logout` | Authenticated | Delete session and blacklist access `jti` |
-| **Auth** | `POST` | `/auth/logout-all` | Authenticated | Delete all sessions, bump `tokenVersion`, emit `logout-all` |
-| **Auth** | `POST` | `/auth/forgot-password` | Public | Clear login lockout and enqueue reset email |
-| **Auth** | `POST` | `/auth/reset-password?token=` | Public | Update password, revoke sessions, emit `password-reset` |
-| **Auth** | `POST` | `/auth/change-password` | Authenticated | Verify old password, update, emit `password-changed` |
-| **Auth** | `PUT` | `/auth/profile` | Authenticated | Update name and Cloudinary avatar (`multipart/form-data`) |
-| **Auth** | `GET` | `/auth/audit-logs` | Authenticated | Retrieve paginated user audit history |
-| **Admin** | `GET` | `/admin/users` | Admin | List paginated users and status metrics |
-| **Admin** | `DELETE` | `/admin/users/:id` | Admin | Transactionally delete user and related records |
-| **Notes** | `POST` | `/notes` | Authenticated | Create a color-coded, tagged note |
-| **Notes** | `GET` | `/notes` | Authenticated | List paginated notes (`page`, `limit`, `search`, `sortBy`, `sortOrder`) |
-| **Notes** | `GET` | `/notes/:id` | Authenticated | Fetch single user-owned note by ID |
-| **Notes** | `DELETE` | `/notes/:id` | Authenticated | Delete user-owned note and invalidate cache |
+### Backend
+
+```bash
+cd backend
+npm install
+cp .env.local .env   # then fill in your values
+npm run dev
+```
+
+Main environment variables:
+
+```env
+NODE_ENV=development
+PORT=5000
+APP_URL=http://localhost:5000
+FRONTEND_URL=http://localhost:5173
+MONGO_URI=
+REDIS_URL=
+JWT_ACCESS_SECRET=
+JWT_REFRESH_SECRET=
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+RESEND_API_KEY=
+```
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+```
+
+Create a file `frontend/.env.development` and add:
+
+```env
+VITE_API_URL="http://localhost:5000"
+```
+
+Then start the app:
+
+```bash
+npm run dev   # http://localhost:5173
+```
+
+### Useful scripts
+
+```bash
+npm test         # backend unit tests (Jest)
+npm run build    # production build
+```
+
+---
+
+## API Overview
+
+Base path: `/api/v1`. Protected routes need `Authorization: Bearer <accessToken>`.
+
+| Group | Endpoints |
+| --- | --- |
+| **Auth** | `POST /auth/register`, `GET /auth/verify-email`, `POST /auth/login`, `POST /auth/refresh-token`, `POST /auth/logout`, `POST /auth/logout-all`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `POST /auth/change-password`, `PUT /auth/profile`, `GET /auth/audit-logs` |
+| **Admin** | `GET /admin/users`, `DELETE /admin/users/:id` |
+| **Notes** | `POST /notes`, `GET /notes`, `GET /notes/:id`, `DELETE /notes/:id` |
+
+`POST /auth/register` requires an `Idempotency-Key` header (a UUID).
 
 ---
 
@@ -101,115 +168,46 @@ Mounted under `/api/v1`. Protected routes require `Authorization: Bearer <access
 ```text
 user-service/
 ├── backend/
-│   ├── load-tests/           # k6 load-test scripts (login success & invalid attempts)
 │   ├── src/
-│   │   ├── config/           # DB, Redis/ioredis, env Zod schema, Winston, Resend, rate limiters
-│   │   ├── controllers/      # auth, user, auditLogs, notes handlers
-│   │   ├── jobs/             # node-cron scheduler & hourly BullMQ queue cleanup
-│   │   ├── middleware/       # verifyToken, roleMiddleware, Zod validators, Multer, errorHandler
-│   │   ├── models/           # User, Session, Note, AuditLog, EmailVerification, PasswordReset
-│   │   ├── queues/           # BullMQ email queue & async worker
-│   │   ├── routes/           # auth.routes, admin.routes, notes.routes
-│   │   ├── schema/           # Zod validation & pagination schemas
-│   │   ├── services/         # auth, user, notes, auditLogs, email, file services
-│   │   ├── socket/           # Socket.IO initialization & room handler
-│   │   ├── utils/            # AppError, bcrypt/SHA-256, JWT, Cloudinary, Redis ops, lockout
-│   │   ├── app.ts & server.ts
-│   └── tests/unit/           # Jest + ts-jest unit tests
+│   │   ├── config/       # DB, Redis, env validation, logger, rate limiters
+│   │   ├── controllers/
+│   │   ├── middleware/   # auth, roles, validation, idempotency, error handler
+│   │   ├── models/
+│   │   ├── queues/       # BullMQ email queue and worker
+│   │   ├── routes/
+│   │   ├── services/
+│   │   ├── socket/
+│   │   └── utils/
+│   ├── load-tests/       # k6 scripts
+│   └── tests/unit/
 └── frontend/
     └── src/
-        ├── components/       # Sidebar, AdminSidebar, AdminUsers, ProtectedRoute, Navbar, Loading
-        ├── context/          # AppContext (session restore, Socket.IO, BroadcastChannel)
-        ├── layouts/          # MainLayout, AuthLayout, DashboardLayout, AdminLayout
-        ├── pages/            # Auth pages, Dashboard, Profile, ChangePassword, UserActivity, Notes
-        ├── schema/           # Zod form schemas
-        └── services/         # Axios config & refresh interceptor, authService, notesService
+        ├── components/
+        ├── context/
+        ├── layouts/
+        ├── pages/
+        └── services/
 ```
 
 ---
 
-## Tech Stack
+## Testing
 
-| Layer | Technologies |
-| --- | --- |
-| **Frontend** | React `19.2`, Vite `8.2`, Tailwind CSS `4.3`, React Router `7.18`, React Hook Form `7.85`, Zod `4.4`, Axios `1.19`, Socket.IO Client `4.8`, Sonner, Lucide React |
-| **Backend** | Node.js, TypeScript `6.0`, Express `4.22`, Mongoose `9.6`, JWT, bcrypt `6.0`, Zod `4.3`, Helmet, CORS, Compression, Multer `2.2`, Winston `3.19` |
-| **Infra & Services** | MongoDB, Redis Cloud (`redis` + `ioredis`), BullMQ `6.3`, `node-cron`, Socket.IO `4.8`, Cloudinary `2.10`, Resend `6.18`, Jest `29.7`, k6 |
-
----
-
-## Getting Started
-
-**Prerequisites:** Node.js v18+, MongoDB, Redis Cloud, Cloudinary account, and Resend API key.
-
-### 1. Backend Setup
-
-```bash
-cd backend
-npm install
-cp .env.local .env
-```
-
-Configure `backend/.env`:
-
-```env
-NODE_ENV=development
-PORT=5000
-APP_URL=http://localhost:5000
-FRONTEND_URL=http://localhost:5173
-FRONTEND_URL_PROD=https://user-service-bay.vercel.app
-MONGO_URI="mongodb+srv://<username>:<password>@<cluster>/<database>"
-REDIS_URL="redis://default:<password>@<host>:<port>"
-JWT_ACCESS_SECRET=your_jwt_access_token_secret
-JWT_REFRESH_SECRET=your_jwt_refresh_token_secret
-COOKIE_REFRESH_MAX_AGE=""
-CLOUDINARY_CLOUD_NAME=""
-CLOUDINARY_API_KEY=""
-CLOUDINARY_API_SECRET=""
-RESEND_API_KEY=""
-DOMAIN=""
-```
-
-```bash
-npm run dev      # Development server (tsx watch)
-npm run build    # TypeScript compile to dist/
-npm test         # Run Jest unit tests
-```
-
-### 2. Frontend Setup
-
-```bash
-cd ../frontend
-npm install
-```
-
-Set `VITE_API_URL="http://localhost:5000"` in `frontend/.env.development`, then run:
-
-```bash
-npm run dev      # http://localhost:5173
-npm run build    # Production bundle
-```
-
----
-
-## Testing & Verification
-
-- **Unit Tests (`backend/tests/unit/`)**: Jest + `ts-jest` tests covering password hashing/comparison (`password.test.ts`) and authentication service behavior (`auth.service.test.ts`).
-- **Load Testing (`backend/load-tests/`)**: k6 scripts (`login-success.load.js`, `login-invalid.load.js`) for validating login throughput and rate-limit/lockout behavior under load.
-- **Type & Build Checks**: TypeScript compilation (`tsc`) for the backend and ESLint + Vite production bundling for the frontend.
-
----
-
-## Deployment
-
-- **Frontend (Vercel):** [https://user-service-bay.vercel.app/](https://user-service-bay.vercel.app/) (`frontend/vercel.json` SPA rewrites)
-- **Backend & Socket.IO (Render):** `https://user-service-backend-1upu.onrender.com`
-- **Data & Managed Services:** MongoDB Atlas · Redis Cloud · Resend · Cloudinary
+- **Unit tests:** Jest for password hashing and the auth service.
+- **Load tests:** k6 scripts for login throughput, rate limits, and lockout behavior.
 
 ---
 
 ## Future Improvements
 
-- Add `PATCH /api/v1/notes/:id` for editing notes and toggling the existing `isPinned` / `isArchived` schema fields.
-- Expand Jest integration tests for the Notes routes, BullMQ worker retries, and Socket.IO `logout-all` room events.
-- Add GitHub Actions CI for automated `tsc`, `eslint`, `jest`, and `vite build` checks on pull requests.
+- Edit notes (`PATCH /notes/:id`) with pin and archive toggles.
+- Integration tests for notes routes, worker retries, and Socket.IO events.
+- Custom `jobId` and a "sent" flag in the email worker to prevent duplicate emails on retry.
+- GitHub Actions CI for type check, lint, tests, and build.
+
+---
+
+## Author
+
+**Your Name**
+[LinkedIn](https://www.linkedin.com/in/kishor-pandey-209a9323b/) · [GitHub](https://github.com/Thekishor) · [Email](mailto:kishorpandey981@gmail.com)
