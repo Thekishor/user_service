@@ -16,6 +16,9 @@ const Register = () => {
   const [errorResponse, setErrorResponse] = useState("");
   const navigate = useNavigate();
   const isNavigationDisabled = isLoading;
+  const [idempotencyKey, setIdempotencyKey] = useState(() =>
+    crypto.randomUUID(),
+  );
 
   const {
     control,
@@ -40,12 +43,19 @@ const Register = () => {
     setIsLoading(true);
 
     try {
-      const response = await registerUser(data);
+      const response = await registerUser(data, idempotencyKey);
       toast.success(response.data.message);
       void navigate("/login");
     } catch (error) {
       const errors = handleApiError(error, setError);
       setErrorResponse(errors);
+
+      if (
+        error.response &&
+        error.response.data?.code !== "REQUEST_IN_PROGRESS"
+      ) {
+        setIdempotencyKey(crypto.randomUUID());
+      }
     } finally {
       setIsLoading(false);
     }

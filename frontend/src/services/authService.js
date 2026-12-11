@@ -1,11 +1,17 @@
 import axiosConfig, { API_ENDPOINTS } from "./axiosConfig";
 
-export const registerUser = async (data) => {
+export const registerUser = async (data, idempotencyKey) => {
     const {fullName, email, phone, password} = data;
     const response = await axiosConfig.post(
         API_ENDPOINTS.REGISTER,
-        {fullName, email, phone, password}
+        {fullName, email, phone, password},
+        {
+            headers: {
+                'Idempotency-Key': idempotencyKey
+            }
+        }
     );
+    
     return response;
 }
 

@@ -22,6 +22,7 @@ export const createApp = (rateLimiters: ReturnType<typeof createRateLimiters>) =
 
     const allowedOrigins = new Set([
         "http://localhost:5173",
+        "http://localhost:5000",
         "https://user-service-bay.vercel.app",
     ]);
 

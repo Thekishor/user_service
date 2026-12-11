@@ -17,11 +17,12 @@ import { changePasswordSchema, loginSchema, paginationSchema, profileSchema, reg
 import { getAllAuditLogs } from "../controllers/auditLogs.controller.js";
 import { createRateLimiters } from "../config/rate-limiter.js";
 import { upload } from "../middleware/multer.middleware.js";
+import { idempotency } from "../middleware/idempotency.middleware.js";
 
 export function authRoutes(rateLimiters: ReturnType<typeof createRateLimiters>) {
     const router = Router();
 
-    router.post("/register", rateLimiters.registerRateLimiter, validateRequest(registerSchema), registerUserHandler);
+    router.post("/register", idempotency("register"), rateLimiters.registerRateLimiter, validateRequest(registerSchema), registerUserHandler);
     router.post("/login", rateLimiters.loginRateLimiter, validateRequest(loginSchema), loginUserHandler);
     router.get("/verify-email", verifyUserEmailHandler);
     router.post("/refresh-token", refreshTokenHandler);
