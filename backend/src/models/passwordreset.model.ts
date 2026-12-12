@@ -1,4 +1,4 @@
-import mongoose, {model} from 'mongoose'
+import mongoose, { model } from 'mongoose'
 
 const passwordResetModel = new mongoose.Schema({
     user: {
@@ -13,6 +13,9 @@ const passwordResetModel = new mongoose.Schema({
     expiresAt: {
         type: Date,
         required: true,
+        index: {
+            expires: 0
+        }
     }
 }, {
     timestamps: true,

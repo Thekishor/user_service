@@ -5,7 +5,7 @@ A full-stack user management and notes platform with secure authentication, role
 **Live Demo:** [user-service-bay.vercel.app](https://user-service-bay.vercel.app/)
 **API:** `https://user-service-backend-1upu.onrender.com`
 
-> The backend runs on a free Render plan, so the **first load may take about seconds** while the server wakes up.
+> The backend runs on a free Render plan, so the **free instance will spin down with inactivity, which can delay requests by 50 seconds or more** while the server wakes up.
 
 **Try it:** [Register](https://user-service-bay.vercel.app/register) with your own email. A verification link will be sent to your inbox (check spam if you don't see it), then log in.
 
@@ -210,7 +210,7 @@ user-service/
 
 **Backend:** Node.js, Express, TypeScript, Java, Spring Boot, Spring Data JPA, Hibernate
 **Databases:** MongoDB, PostgreSQL (Neon), MySQL, Redis, Prisma, Mongoose
-**Queues & Cloud:** BullMQ, AWS S3, AWS RDS
+**Queues & Cloud:** BullMQ, AWS S3, AWS RDS, Cloudinary
 **Tools:** Docker, Git, DBeaver, Postman
 **Frontend:** React, Tailwind CSS
 

@@ -107,7 +107,8 @@ export const verifyEmail =
         const hashedToken = hashToken(token);
 
         const emailVerificationToken = await EmailVerification.findOne({
-            token: hashedToken
+            token: hashedToken,
+            expiresAt: { $gt: new Date() },
         });
 
         if (!emailVerificationToken) {
