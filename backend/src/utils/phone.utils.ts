@@ -1,15 +1,26 @@
-import { parsePhoneNumberFromString } from "libphonenumber-js";
+import { parsePhoneNumberFromString } from "libphonenumber-js/max";
 
-export const normalizePhone = (phone: string): string | null => {
-    const parsed = parsePhoneNumberFromString(phone.trim());
-
-    if (!parsed?.isValid()) {
+export const normalizePhone = (phone: unknown): string | null => {
+    if (typeof phone !== "string") {
         return null;
     }
 
-    return parsed.number;
+    const trimmed = phone.trim();
+    if (!trimmed) {
+        return null;
+    }
+
+    try {
+        const parsed = parsePhoneNumberFromString(trimmed);
+        if (!parsed?.isValid()) {
+            return null;
+        }
+        return parsed.number;
+    } catch {
+        return null;
+    }
 };
 
-export const isValidPhone = (phone: string): boolean => {
+export const isValidPhone = (phone: unknown): boolean => {
     return normalizePhone(phone) !== null;
 };

@@ -9,8 +9,6 @@ import compression from "compression";
 import cors from "cors";
 import logger from "./config/logger.js";
 import { createRateLimiters } from "./config/rate-limiter.js";
-import "./jobs/scheduler.js";
-import "./queues/email.worker.js";
 import { AppError } from "./utils/AppError.js";
 
 export const createApp = (rateLimiters: ReturnType<typeof createRateLimiters>) => {
@@ -70,6 +68,14 @@ export const createApp = (rateLimiters: ReturnType<typeof createRateLimiters>) =
         });
 
         next();
+    });
+
+    app.get("/health", (_req: Request, res: Response) => {
+        res.status(200).json({
+            status: "ok",
+            message: "User service is healthy and running",
+            timestamp: new Date().toISOString(),
+        });
     });
 
     // global rate limiting first

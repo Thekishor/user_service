@@ -11,6 +11,11 @@ export default function loginSuccess() {
 
     const identifier = __ENV.VALID_IDENTIFIER;
     const password = __ENV.VALID_PASSWORD;
+
+    if (!identifier || !password) {
+        throw new Error('VALID_IDENTIFIER and VALID_PASSWORD environment variables must be set', 400, 'INVALID_ENV_VARS');
+    }
+
     const url = 'http://localhost:5000/api/v1/auth/login';
 
     const params = {
@@ -24,9 +29,7 @@ export default function loginSuccess() {
     const response = http.post(url, payload, params);
 
     if (response.status !== 200) {
-        console.log(
-            `Status: ${response.status}, Body: ${JSON.stringify(response.body)}`
-        );
+        throw new Error('Failed to login', 500, 'LOGIN_FAILED');
     }
 
     check(response, {

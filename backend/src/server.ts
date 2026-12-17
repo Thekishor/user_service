@@ -2,6 +2,8 @@ import dotenv from "dotenv";
 import { createServer } from "node:http";
 import { createApp } from "./app.js";
 import { env } from "./config/env.js";
+import "./jobs/scheduler.js";
+import "./queues/email.worker.js";
 import logger, { logError } from "./config/logger.js";
 import { connectRedis, disconnectRedis } from "./config/redis.config.js";
 import { createRateLimiters } from "./config/rate-limiter.js";
@@ -44,11 +46,11 @@ process.on("SIGINT", () => shutdown(0));
 // Handle unhandled promise rejections (e.g database connection errors)
 process.on("unhandledRejection", (err) => {
   logError("Unhandled Rejection:", err);
-  shutdown(1);
+  void shutdown(1);
 });
 
 // Handles unexpected sync errors (like undefined variable, crash).
-process.on("uncaughtException", async (err) => {
+process.on("uncaughtException", (err) => {
   logError("Uncaught Exception:", err);
-  shutdown(1);
+  void shutdown(1);
 });

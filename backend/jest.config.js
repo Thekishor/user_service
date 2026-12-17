@@ -5,15 +5,13 @@ const config = {
   ...createDefaultEsmPreset({
     tsconfig: "tsconfig.json",
   }),
-
   testEnvironment: "node",
-
   testMatch: ["<rootDir>/tests/**/*.test.ts"],
-
+  setupFiles: ["<rootDir>/tests/setup.ts"],
   clearMocks: true,
   
   moduleNameMapper: {
-  "^(\\.{1,2}/.*)\\.js$": "$1",
+  "^(\\.{1,2}/(?!.*\\.json\\.js$).*)\\.js$": "$1",
 },
 };
 
