@@ -3,7 +3,7 @@ services:
     image: mongo:7
     container_name: kiko-mongo-test
     ports:
-      - "27017:27017"
+      - "27018:27017"
     command: ["--replSet", "rs0", "--bind_ip_all"]
     tmpfs:
       - /data/db
@@ -20,3 +20,5 @@ services:
     ports:
       - "6379:6379"
     command: ["redis-server", "--save", "", "--appendonly", "no"]
+networks:
+  kiko-user-service:
