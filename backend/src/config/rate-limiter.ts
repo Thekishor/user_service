@@ -64,7 +64,7 @@ export function createRateLimiters() {
         // register rate limiting
         registerRateLimiter: rateLimit({
             windowMs: 15 * 60 * 1000,
-            max: 5,
+            max: 20,
             validate: { singleCount: false },
             standardHeaders: true,
             legacyHeaders: false,
