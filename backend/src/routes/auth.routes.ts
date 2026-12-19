@@ -23,7 +23,7 @@ export function authRoutes(rateLimiters: ReturnType<typeof createRateLimiters>) 
     const router = Router();
 
     router.post("/register", idempotency("register"), rateLimiters.registerRateLimiter, validateRequest(registerSchema), registerUserHandler);
-    router.post("/login", validateRequest(loginSchema), loginUserHandler);
+    router.post("/login", rateLimiters.loginRateLimiter, validateRequest(loginSchema), loginUserHandler);
     router.get("/verify-email", verifyUserEmailHandler);
     router.post("/refresh-token", refreshTokenHandler);
     router.post("/logout", verifyToken, logoutUserHandler);

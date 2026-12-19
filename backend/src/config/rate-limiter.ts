@@ -7,25 +7,37 @@ const createRateLimitHandler = (message: string) => {
     return (req: Request, res: Response) => {
         const resetTime = req.rateLimit?.resetTime;
 
-        const retryAfterSec = resetTime ?
-            Math.ceil((resetTime.getTime() - Date.now()) / 1000)
-            : 60;
+        // at least 1 second, never 0 or negative
+        const retryAfterSec = Math.max(
+            1,
+            resetTime
+                ? Math.ceil((resetTime.getTime() - Date.now()) / 1000)
+                : 60,
+        );
 
-        const hours = Math.floor(retryAfterSec / 3600);
-        const minutes = Math.ceil((retryAfterSec % 3600) / 60);
+        // total minutes first
+        const totalMinutes = Math.ceil(retryAfterSec / 60);
+        const hours = Math.floor(totalMinutes / 60);
+        const minutes = totalMinutes % 60;
 
-        let retryMessage;
+        let retryMessage: string;
 
         if (hours > 0) {
-            retryMessage = `Please try again in ${hours}h ${minutes}m.`;
+            retryMessage =
+                minutes > 0
+                    ? `Please try again in ${hours}h ${minutes}m.`
+                    : `Please try again in ${hours}h.`;
         } else {
             retryMessage = `Please try again in ${minutes} minute${minutes > 1 ? "s" : ""}.`;
         }
 
+        // standard header so the frontend can show a countdown
+        res.set("Retry-After", String(retryAfterSec));
+
         return res.status(429).json({
             message: `${message} ${retryMessage}`,
         });
-    }
+    };
 };
 
 export function createRateLimiters() {
@@ -36,7 +48,7 @@ export function createRateLimiters() {
             windowMs: 60 * 1000,
             max: 1000,
             validate: { singleCount: false },
-            standardHeaders: true,
+            standardHeaders: false,
             legacyHeaders: false,
             store: new RedisStore({
                 sendCommand: (...args: string[]) => redis.sendCommand(args),
@@ -48,9 +60,9 @@ export function createRateLimiters() {
         // login rate limiter
         loginRateLimiter: rateLimit({
             windowMs: 15 * 60 * 1000,
-            max: 20,
+            max: 5,
             validate: { singleCount: false },
-            standardHeaders: true,
+            standardHeaders: false,
             legacyHeaders: false,
             store: new RedisStore({
                 sendCommand: (...args: string[]) => redis.sendCommand(args),
@@ -66,7 +78,7 @@ export function createRateLimiters() {
             windowMs: 15 * 60 * 1000,
             max: 20,
             validate: { singleCount: false },
-            standardHeaders: true,
+            standardHeaders: false,
             legacyHeaders: false,
             store: new RedisStore({
                 sendCommand: (...args: string[]) => redis.sendCommand(args),

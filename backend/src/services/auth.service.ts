@@ -217,36 +217,28 @@ export const login =
             );
         }
 
-        // store both identifiers → userId
-        await redisOperation.setEx(
-            `user:login:email:${user.email}`,
-            86400,
-            user._id.toString(),
-        );
-
-        await redisOperation.setEx(
-            `user:login:phone:${user.phone}`,
-            86400,
-            user._id.toString(),
-        );
-
         const isValidPassword = await comparePassword(password, user.password);
 
         if (!isValidPassword) {
-            //login failed attempts
-            const attempts = await loginFailed(user._id.toString());
-            const remaining = 5 - Number(attempts);
 
-            if (attempts === 1) {
-                throw new AppError(
-                    "Invalid credentials",
-                    401,
-                    "INVALID_CREDENTIALS"
-                );
-            }
+            // store both identifiers → userId
+            await redisOperation.setEx(
+                `user:login:email:${user.email}`,
+                86400,
+                user._id.toString(),
+            );
+
+            await redisOperation.setEx(
+                `user:login:phone:${user.phone}`,
+                86400,
+                user._id.toString(),
+            );
+
+            //login failed attempts
+            await loginFailed(user._id.toString());
 
             throw new AppError(
-                `Invalid credentials. You have ${remaining} ${remaining > 1 ? "attempts" : "attempt"} remaining.`,
+                "Invalid credentials",
                 401,
                 "INVALID_CREDENTIALS"
             );
