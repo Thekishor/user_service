@@ -59,11 +59,31 @@ export const createApp = (rateLimiters: ReturnType<typeof createRateLimiters>) =
 
         res.on("finish", () => {
             logger.info("HTTP Request Completed", {
+
+                // identification of the request
                 method: req.method,
                 url: req.url,
+                route: req.route?.path,
+                params: req.params || {},
+                query: req.query,
+
+                // client information
+                ip: req.ip,
+                userAgent: req.get("User-Agent"),
+                referer: req.get("Referer"),
+                origin: req.get("Origin"),
+
+                // request details
+                contentType: req.get("Content-Type"),
+                contentLength: req.get("Content-Length"),
+                protocol: req.protocol,
+                host: req.hostname,
+
+                // response details
                 statusCode: res.statusCode,
                 duration: `${Date.now() - start}ms`,
-                ip: req.ip,
+                responseSize: res.getHeader("Content-Length"),
+                responseType: res.getHeader("Content-Type"),
             })
         });
 

@@ -9,7 +9,7 @@ import { redisOperation } from "../utils/redis.operation.js";
 const verifyToken = async (req: Request, _: Response, next: NextFunction) => {
 
     if (!req.headers.authorization) {
-        logError("Token is missing", null);
+        logError("Token is missing in request header", null);
         return next(new AppError("Token is missing in request header", 401, "TOKEN_MISSING"));
     }
 

@@ -17,11 +17,12 @@ export const idempotency = (scope: string) => async (req: Request, res: Response
         }
 
         const redisKey = `idempotency:${scope}:${key}`;
+        const { email, phone } = req.body;
 
         // hash only non-sensitive data to avoid storing sensitive data in Redis
         const bodyHash = crypto
             .createHash("sha256")
-            .update(`${req.body.email}|${req.body.phone}`)
+            .update(`${email}|${phone}`)
             .digest("hex");
 
         const created = await redis.set(
