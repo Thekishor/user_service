@@ -3,7 +3,7 @@ import { createDefaultEsmPreset } from "ts-jest";
 
 const config = {
   ...createDefaultEsmPreset({
-    tsconfig: "tsconfig.json",
+    tsconfig: "tsconfig.test.json",
   }),
   testEnvironment: "node",
   testMatch: ["<rootDir>/tests/**/*.test.ts"],
