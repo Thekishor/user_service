@@ -90,5 +90,5 @@ describe("POST /api/v1/auth/login", () => {
         expect(locked.statusCode).not.toBe(200);
         expect(locked.body.code).toBe("TOO_MANY_FAILED_ATTEMPTS");
         expect(locked.body.token).toBeUndefined();
-    }, 30000)
+    })
 });

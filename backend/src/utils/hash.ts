@@ -1,8 +1,10 @@
 import bcrypt from 'bcrypt';
 import * as crypto from "node:crypto";
+import { env } from "../config/env.js";
 
 export async function hashPassword(password: string) {
-    return await bcrypt.hash(password, 14);
+    const SALT_ROUNDS = env.NODE_ENV === "test" ? 2 : 14;
+    return await bcrypt.hash(password, SALT_ROUNDS);
 }
 
 export function hashToken(token: string) {
