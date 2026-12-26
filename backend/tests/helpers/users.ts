@@ -1,3 +1,6 @@
+import type { TestApp } from "./test-app.js";
+import request from "supertest";
+
 // valid data change any field when need to.
 export const buildUser = (overrides: Record<string, unknown> = {}) => ({
     fullName: "Kishor Pandey",
@@ -23,4 +26,16 @@ export const createVerifiedUser = async (overrides: Record<string, unknown> = {}
     });
 
     return { user, password: data.password as string };
+}
+
+// log in through the real API (for tests that need a logged-in user)
+export const loginAs = async (app: TestApp, identifier: string, password: string) => {
+    const response = await request(app)
+        .post("/api/v1/auth/login")
+        .send({
+            identifier,
+            password
+        });
+
+    return response;
 }
