@@ -1,10 +1,10 @@
+import mongoose from "mongoose";
 import { AuditLog, AuditMetadata } from "../models/auditLogSchema.model.js";
 import { Note } from "../models/note.model.js";
 import { NoteDto } from "../schema/model.schema.js";
-import mongoose from "mongoose";
-import { AUDIT_ACTION, AUDIT_RESOURCE } from "../utils/enum.values.js";
 import { INotes } from "../types/express";
 import { AppError } from "../utils/AppError.js";
+import { AUDIT_ACTION, AUDIT_RESOURCE } from "../utils/enum.values.js";
 import { redisOperation } from "../utils/redis.operation.js";
 
 export const createNoteService =

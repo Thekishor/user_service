@@ -1,9 +1,9 @@
-import { Request, Response, NextFunction } from "express";
-import { verifyJwtToken } from "../utils/jwt.tokens.js";
+import { NextFunction, Request, Response } from "express";
+import { env } from "../config/env.js";
+import { logError } from "../config/logger.js";
 import { User } from "../models/user.model.js";
 import { AppError } from "../utils/AppError.js";
-import { logError } from "../config/logger.js";
-import { env } from "../config/env.js";
+import { verifyJwtToken } from "../utils/jwt.tokens.js";
 import { redisOperation } from "../utils/redis.operation.js";
 
 const verifyToken = async (req: Request, _: Response, next: NextFunction) => {

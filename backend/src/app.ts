@@ -1,14 +1,14 @@
-import express, { Request, Response, NextFunction } from "express";
-import cookieParser from "cookie-parser";
-import { authRoutes } from "./routes/auth.routes.js";
-import notesRoute from "./routes/notes.routes.js";
-import { errorHandler } from "./middleware/errorHandler.middleware.js";
-import adminRouter from "./routes/admin.routes.js";
-import helmet from "helmet";
 import compression from "compression";
+import cookieParser from "cookie-parser";
 import cors from "cors";
+import express, { NextFunction, Request, Response } from "express";
+import helmet from "helmet";
 import logger from "./config/logger.js";
 import { createRateLimiters } from "./config/rate-limiter.js";
+import { errorHandler } from "./middleware/errorHandler.middleware.js";
+import adminRouter from "./routes/admin.routes.js";
+import { authRoutes } from "./routes/auth.routes.js";
+import notesRoute from "./routes/notes.routes.js";
 import { AppError } from "./utils/AppError.js";
 
 export const createApp = (rateLimiters: ReturnType<typeof createRateLimiters>) => {

@@ -1,12 +1,12 @@
 import mongoose from "mongoose";
 import { AuditLog, AuditMetadata } from "../models/auditLogSchema.model.js";
+import { EmailVerification } from "../models/emailverification.model.js";
+import { PasswordReset } from "../models/passwordreset.model.js";
 import { Session } from "../models/session.model.js";
 import { User } from "../models/user.model.js";
 import { AppError } from "../utils/AppError.js";
 import { AUDIT_ACTION, AUDIT_RESOURCE } from "../utils/enum.values.js";
 import { redisOperation } from "../utils/redis.operation.js";
-import { EmailVerification } from "../models/emailverification.model.js";
-import { PasswordReset } from "../models/passwordreset.model.js";
 
 export const getUsersService = async (
     adminId: string,

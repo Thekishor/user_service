@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { env } from "./env.js"
+import { env } from "./env.js";
 import logger, { logError } from "./logger.js";
 
 const connectDB = async () => {
@@ -17,4 +17,4 @@ const disconnectDB = async () => {
     logger.info("Database disconnected.");
 }
 
-export { connectDB, disconnectDB, };
+export { connectDB, disconnectDB };

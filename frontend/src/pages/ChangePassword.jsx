@@ -1,14 +1,14 @@
-import { useForm, useWatch } from "react-hook-form";
-import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { changePasswordSchema } from "../schema/changePasswordSchema";
-import { InputField } from "../components/InputField";
-import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
 import { LoaderCircle } from "lucide-react";
+import { useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { InputField } from "../components/InputField";
+import PasswordRequirements from "../layouts/PasswordRequirements";
+import { changePasswordSchema } from "../schema/changePasswordSchema";
 import { changePassword } from "../services/authService";
 import { handleApiError } from "../utils/handleApiError";
-import PasswordRequirements from "../layouts/PasswordRequirements";
 
 const ChangePassword = () => {
   const [isLoading, setIsLoading] = useState(false);

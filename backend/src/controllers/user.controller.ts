@@ -1,10 +1,10 @@
-import { Request, Response, NextFunction } from "express";
-import { getUsersService, deleteUser } from "../services/user.service.js";
-import { AppError } from "../utils/AppError.js";
+import { NextFunction, Request, Response } from "express";
 import { logError } from "../config/logger.js";
-import { getRequestMetadata } from "./auth.controller.js";
 import { PaginationQuery } from "../schema/model.schema.js";
+import { deleteUser, getUsersService } from "../services/user.service.js";
+import { AppError } from "../utils/AppError.js";
 import { parseQuery } from "../utils/query.js";
+import { getRequestMetadata } from "./auth.controller.js";
 
 export const getAllUser =
     async (req: Request, res: Response, next: NextFunction) => {

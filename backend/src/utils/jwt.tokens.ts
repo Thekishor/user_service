@@ -1,6 +1,6 @@
 import jwt, { JwtPayload } from "jsonwebtoken";
-import { env } from "../config/env.js"
 import * as crypto from "node:crypto";
+import { env } from "../config/env.js";
 import { AppError } from "./AppError.js";
 
 export function createAccessToken(userId: string, role: string, tokenVersion: number) {

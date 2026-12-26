@@ -1,12 +1,12 @@
-import { generateToken } from "../utils/jwt.tokens.js";
-import { hashToken } from "../utils/hash.js";
-import { EmailVerification } from "../models/emailverification.model.js";
 import { env } from "../config/env.js";
-import { IUser } from "../types/express.js";
+import { logError } from "../config/logger.js";
+import { EmailVerification } from "../models/emailverification.model.js";
 import { PasswordReset } from "../models/passwordreset.model.js";
 import { emailQueue } from "../queues/email.queue.js";
-import { logError } from "../config/logger.js";
+import { IUser } from "../types/express.js";
 import { AppError } from "../utils/AppError.js";
+import { hashToken } from "../utils/hash.js";
+import { generateToken } from "../utils/jwt.tokens.js";
 
 export const sendVerificationEmail = async (user: IUser) => {
     const rawToken = generateToken();

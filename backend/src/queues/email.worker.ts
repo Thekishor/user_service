@@ -1,8 +1,8 @@
 import { Worker } from "bullmq";
+import logger, { logError } from "../config/logger.js";
+import { sendEmail } from "../config/mail.config.js";
 import { bullmqRedis } from "../config/redis.config.js";
 import { resetPasswordTemplate, verifyEmailTemplate } from "../utils/templates.js";
-import { sendEmail } from "../config/mail.config.js";
-import logger, { logError } from "../config/logger.js";
 
 const worker = new Worker(
     "email",

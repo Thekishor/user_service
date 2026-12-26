@@ -1,20 +1,20 @@
-import { Request, Response, NextFunction } from 'express';
+import { NextFunction, Request, Response } from 'express';
+import { env } from '../config/env.js';
+import { logError } from '../config/logger.js';
 import {
-    login,
-    register,
-    verifyEmail,
-    refreshToken,
+    changePassword,
     forgotPassword,
-    resetPassword,
+    login,
     logout,
     logoutAll,
-    changePassword,
-    profileUpdate
+    profileUpdate,
+    refreshToken,
+    register,
+    resetPassword,
+    verifyEmail
 } from "../services/auth.service.js";
 import { AppError } from "../utils/AppError.js";
-import { logError } from '../config/logger.js';
 import { redisOperation } from '../utils/redis.operation.js';
-import { env } from '../config/env.js';
 
 export const registerUserHandler =
     async (req: Request, res: Response, next: NextFunction) => {

@@ -1,6 +1,6 @@
-import { Request, Response, NextFunction } from "express";
-import { AppError } from "../utils/AppError.js";
+import { NextFunction, Request, Response } from "express";
 import { logError } from "../config/logger.js";
+import { AppError } from "../utils/AppError.js";
 
 export const errorHandler = (err: Error, _req: Request, res: Response, _next: NextFunction) => {
 

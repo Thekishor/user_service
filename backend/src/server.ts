@@ -1,14 +1,14 @@
 import dotenv from "dotenv";
+import dns from 'node:dns';
 import { createServer } from "node:http";
 import { createApp } from "./app.js";
+import { connectDB, disconnectDB } from "./config/database.js";
 import { env } from "./config/env.js";
+import logger, { logError } from "./config/logger.js";
+import { createRateLimiters } from "./config/rate-limiter.js";
+import { connectRedis, disconnectRedis } from "./config/redis.config.js";
 import "./jobs/scheduler.js";
 import "./queues/email.worker.js";
-import logger, { logError } from "./config/logger.js";
-import { connectRedis, disconnectRedis } from "./config/redis.config.js";
-import { createRateLimiters } from "./config/rate-limiter.js";
-import { connectDB, disconnectDB } from "./config/database.js";
-import dns from 'node:dns';
 import { initializeSocket } from "./socket/socket.js";
 import { SocketHandler } from "./socket/SocketHandler.js";
 

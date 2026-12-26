@@ -1,8 +1,8 @@
-import { Request, Response, NextFunction } from 'express';
-import { AppError } from "../utils/AppError.js";
+import { NextFunction, Request, Response } from 'express';
 import { logError } from '../config/logger.js';
-import { getAllUserAuditLogs } from '../services/auditLogs.service.js';
 import { PaginationQuery } from '../schema/model.schema.js';
+import { getAllUserAuditLogs } from '../services/auditLogs.service.js';
+import { AppError } from "../utils/AppError.js";
 import { parseQuery } from "../utils/query.js";
 
 export const getAllAuditLogs =

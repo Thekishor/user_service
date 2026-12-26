@@ -1,4 +1,4 @@
-import { Socket, Server } from "socket.io";
+import { Server, Socket } from "socket.io";
 import logger from "../config/logger.js";
 
 export class SocketHandler {
@@ -11,7 +11,7 @@ export class SocketHandler {
             // all devices belonging to user are in the same room.
             const userId = socket.data.userId;
             logger.info(`User ${userId} joined room user:${userId}`);
-            socket.join(`user:${userId}`);
+            void socket.join(`user:${userId}`);
 
             this.handleError(socket);
             this.handleDisconnect(socket);

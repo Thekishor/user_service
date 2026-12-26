@@ -1,9 +1,9 @@
-import { Server, Socket } from "socket.io";
 import { Server as HttpServer } from "node:http";
-import { AppError } from "../utils/AppError.js";
+import { Server, Socket } from "socket.io";
 import { env } from "../config/env.js";
-import { verifyJwtToken } from "../utils/jwt.tokens.js";
 import { logError } from "../config/logger.js";
+import { AppError } from "../utils/AppError.js";
+import { verifyJwtToken } from "../utils/jwt.tokens.js";
 
 let io: Server;
 

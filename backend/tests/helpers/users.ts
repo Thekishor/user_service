@@ -1,5 +1,5 @@
-import type { TestApp } from "./test-app.js";
 import request from "supertest";
+import type { TestApp } from "./test-app.js";
 
 // valid data change any field when need to.
 export const buildUser = (overrides: Record<string, unknown> = {}) => ({

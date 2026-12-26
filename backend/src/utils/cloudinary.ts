@@ -43,4 +43,4 @@ const deleteFromCloudinary = async (publicId: string) => {
     }
 }
 
-export { uploadOnCloudinary, deleteFromCloudinary }
+export { deleteFromCloudinary, uploadOnCloudinary };

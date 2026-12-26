@@ -1,6 +1,6 @@
 import cron from "node-cron";
-import { emailQueue } from "../../queues/email.queue.js";
 import logger, { logError } from "../../config/logger.js";
+import { emailQueue } from "../../queues/email.queue.js";
 
 // runs every hour at minute 0.
 cron.schedule("0 * * * *", async () => {

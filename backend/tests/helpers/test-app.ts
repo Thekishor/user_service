@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-
 import type { createApp } from "../../src/app.js";
 
 export type TestApp = ReturnType<typeof createApp>;

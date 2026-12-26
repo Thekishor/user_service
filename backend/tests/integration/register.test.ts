@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
-import request from "supertest";
-import { clearData, setupApp, teardown, type TestApp } from "../helpers/test-app.js";
 import { randomUUID } from "node:crypto";
-import { User } from "../../src/models/user.model.js";
-import { EmailVerification } from "../../src/models/emailverification.model.js";
+import request from "supertest";
 import { AuditLog } from "../../src/models/auditLogSchema.model.js";
+import { EmailVerification } from "../../src/models/emailverification.model.js";
+import { User } from "../../src/models/user.model.js";
+import { clearData, setupApp, teardown, type TestApp } from "../helpers/test-app.js";
 
 // Mock the email queue so no email is sent and no worker is needed.
 const emailQueueAddMock = jest.fn();

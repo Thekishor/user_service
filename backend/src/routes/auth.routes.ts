@@ -1,23 +1,23 @@
 import { Router } from "express";
+import { createRateLimiters } from "../config/rate-limiter.js";
+import { getAllAuditLogs } from "../controllers/auditLogs.controller.js";
 import {
-    registerUserHandler,
-    verifyUserEmailHandler,
-    loginUserHandler,
-    refreshTokenHandler,
-    logoutUserHandler,
-    forgotPasswordHandler,
-    resetPasswordHandler,
     changePasswordHandler,
+    forgotPasswordHandler,
+    loginUserHandler,
     logoutAllHandler,
-    updateProfileHandler
+    logoutUserHandler,
+    refreshTokenHandler,
+    registerUserHandler,
+    resetPasswordHandler,
+    updateProfileHandler,
+    verifyUserEmailHandler
 } from "../controllers/auth.controller.js";
 import verifyToken from "../middleware/auth.middleware.js";
+import { idempotency } from "../middleware/idempotency.middleware.js";
+import { upload } from "../middleware/multer.middleware.js";
 import { validateQuery, validateRequest } from "../middleware/validate.middleware.js";
 import { changePasswordSchema, loginSchema, paginationSchema, profileSchema, registerSchema, resetPasswordSchema } from "../schema/model.schema.js";
-import { getAllAuditLogs } from "../controllers/auditLogs.controller.js";
-import { createRateLimiters } from "../config/rate-limiter.js";
-import { upload } from "../middleware/multer.middleware.js";
-import { idempotency } from "../middleware/idempotency.middleware.js";
 
 export function authRoutes(rateLimiters: ReturnType<typeof createRateLimiters>) {
     const router = Router();

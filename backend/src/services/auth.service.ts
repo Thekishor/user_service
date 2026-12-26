@@ -1,22 +1,22 @@
-import { LoginDto, RegisterDto, ResetPasswordDto, ChangePasswordDto, ProfileSchemaDto } from "../schema/model.schema.js";
-import { User } from "../models/user.model.js";
-import { comparePassword, hashPassword, hashToken } from "../utils/hash.js";
-import { env } from "../config/env.js";
-import { EmailVerification } from "../models/emailverification.model.js";
-import { createAccessToken, createRefreshToken, verifyJwtToken } from "../utils/jwt.tokens.js";
-import { PasswordReset } from "../models/passwordreset.model.js";
-import { AppError } from "../utils/AppError.js";
-import { Session } from "../models/session.model.js";
-import { AuditLog, AuditMetadata } from "../models/auditLogSchema.model.js";
-import { AUDIT_ACTION, AUDIT_RESOURCE } from "../utils/enum.values.js";
-import { sendResetPasswordEmail, sendVerificationEmail } from "./email.service.js";
-import { isUserLockedOut, loginFailed, loginSuccess } from "../utils/loginFailed.attempts.js";
-import { fileService } from "./file.service.js";
-import { IUser } from "../types/express.js";
-import { redisOperation } from "../utils/redis.operation.js";
-import { getIO } from "../socket/socket.js";
 import mongoose from "mongoose";
+import { env } from "../config/env.js";
+import { AuditLog, AuditMetadata } from "../models/auditLogSchema.model.js";
+import { EmailVerification } from "../models/emailverification.model.js";
+import { PasswordReset } from "../models/passwordreset.model.js";
+import { Session } from "../models/session.model.js";
+import { User } from "../models/user.model.js";
+import { ChangePasswordDto, LoginDto, ProfileSchemaDto, RegisterDto, ResetPasswordDto } from "../schema/model.schema.js";
+import { getIO } from "../socket/socket.js";
+import { IUser } from "../types/express.js";
+import { AppError } from "../utils/AppError.js";
+import { AUDIT_ACTION, AUDIT_RESOURCE } from "../utils/enum.values.js";
+import { comparePassword, hashPassword, hashToken } from "../utils/hash.js";
+import { createAccessToken, createRefreshToken, verifyJwtToken } from "../utils/jwt.tokens.js";
+import { isUserLockedOut, loginFailed, loginSuccess } from "../utils/loginFailed.attempts.js";
 import { normalizePhone } from "../utils/phone.utils.js";
+import { redisOperation } from "../utils/redis.operation.js";
+import { sendResetPasswordEmail, sendVerificationEmail } from "./email.service.js";
+import { fileService } from "./file.service.js";
 
 export const register = async (data: RegisterDto, metadata: AuditMetadata) => {
 

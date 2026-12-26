@@ -1,7 +1,7 @@
-import { createClient } from "redis";
 import Redis from "ioredis";
-import logger, { logError } from "./logger.js";
+import { createClient } from "redis";
 import { env } from "./env.js";
+import logger, { logError } from "./logger.js";
 
 // redis cloud config
 export const redis = createClient({
