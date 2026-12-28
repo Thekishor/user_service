@@ -10,7 +10,7 @@ export const getAllAuditLogs =
         try {
 
             if (!req.user) {
-                return next(new AppError('Unauthorized', 401, "UNAUTHORIZED"));
+                throw new AppError('Unauthorized', 401, "UNAUTHORIZED");
             }
 
             const userId = req.user._id.toString();

@@ -15,7 +15,7 @@ export const createNoteHandler =
     async (req: Request, res: Response, next: NextFunction) => {
         try {
             if (!req.user) {
-                return next(new AppError("Unauthorized", 401, "UNAUTHORIZED"));
+                throw new AppError("Unauthorized", 401, "UNAUTHORIZED");
             }
 
             const userId = req.user._id.toString();
@@ -38,7 +38,7 @@ export const getAllNotesHandler =
     async (req: Request, res: Response, next: NextFunction) => {
         try {
             if (!req.user) {
-                return next(new AppError("Unauthorized", 401, "UNAUTHORIZED"));
+                throw new AppError("Unauthorized", 401, "UNAUTHORIZED");
             }
 
             const userId = req.user._id.toString();
@@ -72,7 +72,7 @@ export const getNoteByIdHandler =
     async (req: Request, res: Response, next: NextFunction) => {
         try {
             if (!req.user) {
-                return next(new AppError("Unauthorized", 401, "UNAUTHORIZED"));
+                throw new AppError("Unauthorized", 401, "UNAUTHORIZED");
             }
 
             const userId = req.user._id.toString();
@@ -98,7 +98,7 @@ export const deleteNoteHandler =
         try {
 
             if (!req.user) {
-                return next(new AppError("Unauthorized", 401, "UNAUTHORIZED"));
+                throw new AppError("Unauthorized", 401, "UNAUTHORIZED");
             }
 
             const userId = req.user._id.toString();

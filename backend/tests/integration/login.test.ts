@@ -23,7 +23,7 @@ describe("POST /api/v1/auth/login", () => {
 
         const response = await loginAs(app, user.email, password);
 
-        expect(response.statusCode).toBe(200);
+        expect(response.status).toBe(200);
         expect(response.body.token).toBeDefined();
         expect(JSON.stringify(response.body)).not.toContain("password");
 
@@ -39,7 +39,7 @@ describe("POST /api/v1/auth/login", () => {
 
         const response = await loginAs(app, user.phone, password);
 
-        expect(response.statusCode).toBe(200);
+        expect(response.status).toBe(200);
         expect(response.body.token).toBeDefined();
     });
 
@@ -48,7 +48,7 @@ describe("POST /api/v1/auth/login", () => {
 
         const response = await loginAs(app, user.email, "WrongPass@999");
 
-        expect(response.statusCode).toBe(401);
+        expect(response.status).toBe(401);
         expect(response.headers["set-cookie"]).toBeUndefined();
         expect(response.body.code).toBe("INVALID_CREDENTIALS");
         expect(response.body.token).not.toBeDefined();
@@ -59,7 +59,7 @@ describe("POST /api/v1/auth/login", () => {
 
         const response = await loginAs(app, "testuser123@gmail.com", password);
 
-        expect(response.statusCode).toBe(401);
+        expect(response.status).toBe(401);
         expect(response.headers["set-cookie"]).toBeUndefined();
         expect(response.body.code).toBe("INVALID_CREDENTIALS");
         expect(response.body.token).not.toBeDefined();
@@ -68,7 +68,7 @@ describe("POST /api/v1/auth/login", () => {
     it("returns 400 for missing inputs", async () => {
         const response = await loginAs(app, "", "");
 
-        expect(response.statusCode).toBe(400);
+        expect(response.status).toBe(400);
         expect(response.body.code).toBe("VALIDATION_ERROR");
         expect(response.body.errors.identifier).toBeDefined();
         expect(response.body.errors.password).toBeDefined();
@@ -79,7 +79,7 @@ describe("POST /api/v1/auth/login", () => {
 
         const response = await loginAs(app, user.email, password);
 
-        expect(response.statusCode).toBe(403);
+        expect(response.status).toBe(403);
         expect(response.body.code).toBe("EMAIL_NOT_VERIFIED");
         expect(response.headers["set-cookie"]).toBeUndefined();
         expect(response.body.token).not.toBeDefined();
@@ -90,7 +90,7 @@ describe("POST /api/v1/auth/login", () => {
 
         const response = await loginAs(app, user.email, password);
 
-        expect(response.statusCode).toBe(403);
+        expect(response.status).toBe(403);
         expect(response.headers["set-cookie"]).toBeUndefined();
         expect(response.body.code).toBe("ACCOUNT_INACTIVE");
         expect(response.body.token).toBeUndefined();
@@ -101,12 +101,12 @@ describe("POST /api/v1/auth/login", () => {
 
         for (let i = 0; i < 5; i++) {
             const response = await loginAs(app, user.email, "WrongPass@999");
-            expect(response.statusCode).toBe(401);
+            expect(response.status).toBe(401);
             expect(response.headers["set-cookie"]).toBeUndefined();
         }
 
         const locked = await loginAs(app, user.email, password);
-        expect(locked.statusCode).toBe(429);
+        expect(locked.status).toBe(429);
         expect(locked.body.code).toBe("TOO_MANY_FAILED_ATTEMPTS");
         expect(locked.body.token).toBeUndefined();
     });
@@ -120,9 +120,9 @@ describe("POST /api/v1/auth/login", () => {
         const byEmail = await loginAs(app, user.email, password);
         const byPhone = await loginAs(app, user.phone, password);
 
-        expect(byEmail.statusCode).toBe(429);
+        expect(byEmail.status).toBe(429);
         expect(byEmail.body.code).toBe("TOO_MANY_FAILED_ATTEMPTS");
-        expect(byPhone.statusCode).toBe(429);
+        expect(byPhone.status).toBe(429);
         expect(byPhone.body.code).toBe("TOO_MANY_FAILED_ATTEMPTS");
     });
 
@@ -131,11 +131,11 @@ describe("POST /api/v1/auth/login", () => {
 
         for (let i = 0; i < 5; i++) {
             const response = await loginAs(app, user.email, "WrongPass@999");
-            expect(response.statusCode).toBe(401);
+            expect(response.status).toBe(401);
         }
 
         const locked = await loginAs(app, user.email, "WrongPass@999");
-        expect(locked.statusCode).toBe(429);
+        expect(locked.status).toBe(429);
         expect(locked.body.code).toBe("TOO_MANY_FAILED_ATTEMPTS");
 
         // create new user and login
@@ -146,7 +146,7 @@ describe("POST /api/v1/auth/login", () => {
 
         const response = await loginAs(app, newUser.email, password);
 
-        expect(response.statusCode).toBe(200);
+        expect(response.status).toBe(200);
         expect(response.body.token).toBeDefined();
     });
 });

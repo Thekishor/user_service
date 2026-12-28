@@ -11,7 +11,7 @@ describe("phone debug", () => {
         expect(p?.number).not.toBe("+9779840042981");
     });
 
-    it("your function", () => {
+    it("function", () => {
         expect(normalizePhone("9840042983")).not.toBe("+9779840042981");
     });
 });

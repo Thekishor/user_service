@@ -11,7 +11,7 @@ export const getAllUser =
         try {
 
             if (!req.user) {
-                return next(new AppError("Unauthorized", 401, "UNAUTHORIZED"));
+                throw new AppError("Unauthorized", 401, "UNAUTHORIZED");
             }
 
             const adminId = req.user._id.toString();
@@ -49,7 +49,7 @@ export const deleteUserHandler =
         try {
 
             if (!req.user) {
-                return next(new AppError("Unauthorized", 401, "UNAUTHORIZED"));
+                throw new AppError("Unauthorized", 401, "UNAUTHORIZED");
             }
 
             const adminId = req.user._id.toString();

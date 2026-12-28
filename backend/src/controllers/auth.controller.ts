@@ -41,7 +41,7 @@ export const verifyUserEmailHandler =
             const token = req.query.token as string;
 
             if (!token) {
-                return next(new AppError('Verification token is missing', 404, "TOKEN_NOT_FOUND"));
+                throw new AppError('Verification token is missing', 404, "TOKEN_NOT_FOUND");
             }
 
             const metadata = getRequestMetadata(req);
@@ -94,7 +94,7 @@ export const refreshTokenHandler =
             const token = req.cookies.refreshToken;
 
             if (!token) {
-                return next(new AppError('Refresh token is missing', 404, "REFRESH_TOKEN_MISSING"));
+                throw new AppError('Refresh token is missing', 404, "REFRESH_TOKEN_MISSING");
             }
 
             const { newAccessToken, newRefreshToken, user } = await refreshToken(token);
@@ -125,7 +125,7 @@ export const logoutUserHandler =
             const refreshToken = req.cookies.refreshToken;
 
             if (!refreshToken) {
-                return next(new AppError('Refresh token is missing', 404, "REFRESH_TOKEN_MISSING"));
+                throw new AppError('Refresh token is missing', 404, "REFRESH_TOKEN_MISSING");
             }
 
             const metadata = getRequestMetadata(req);
@@ -163,7 +163,7 @@ export const logoutAllHandler =
             const userId = req.user?._id.toString();
 
             if (!userId) {
-                return next(new AppError('Unauthorized', 401, "UNAUTHORIZED"));
+                throw new AppError('Unauthorized', 401, "UNAUTHORIZED");
             }
 
             const metadata = getRequestMetadata(req);
@@ -193,7 +193,7 @@ export const forgotPasswordHandler =
             const { email } = req.body;
 
             if (!email) {
-                return next(new AppError('Email is required', 400, "EMAIL_REQUIRED"));
+                throw new AppError('Email is required', 400, "EMAIL_REQUIRED");
             }
 
             const metadata = getRequestMetadata(req);
@@ -216,7 +216,7 @@ export const resetPasswordHandler =
             const token = req.query.token as string;
 
             if (!token) {
-                return next(new AppError('Password reset token is missing', 404, "TOKEN_NOT_FOUND"));
+                throw new AppError('Password reset token is missing', 404, "TOKEN_NOT_FOUND");
             }
 
             const metadata = getRequestMetadata(req);
@@ -241,7 +241,7 @@ export const changePasswordHandler =
             const userId = req.user?._id.toString();
 
             if (!userId) {
-                return next(new AppError('Unauthorized', 401, "UNAUTHORIZED"));
+                throw new AppError('Unauthorized', 401, "UNAUTHORIZED");
             }
 
             const metadata = getRequestMetadata(req);
@@ -266,13 +266,13 @@ export const updateProfileHandler =
             const userInfo = req.user;
 
             if (!userInfo) {
-                return next(new AppError('Unauthorized', 401, "UNAUTHORIZED"));
+                throw new AppError('Unauthorized', 401, "UNAUTHORIZED");
             }
 
             const metadata = getRequestMetadata(req);
 
             if (!req.file) {
-                return next(new AppError('Profile picture is required', 400, "PROFILE_PICTURE_REQUIRED"));
+                throw new AppError('Profile picture is required', 400, "PROFILE_PICTURE_REQUIRED");
             }
 
             const { user } = await profileUpdate(req.body, req.file, userInfo, metadata);
