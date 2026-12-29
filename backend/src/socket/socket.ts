@@ -18,6 +18,7 @@ export const initializeSocket = (httpServer: HttpServer): Server => {
         },
     });
 
+    // register a middleware for socket.io
     io.use((socket: Socket, next: (err?: Error) => void) => {
 
         try {
