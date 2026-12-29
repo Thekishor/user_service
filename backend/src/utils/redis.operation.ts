@@ -23,11 +23,11 @@ export const redisOperation = {
     },
 
     // delete from Redis
-    async del(pattern: string) {
+    async delByPattern(pattern: string) {
         try {
             for await (const keys of redis.scanIterator({
                 MATCH: pattern,
-                COUNT: 100,
+                COUNT: 500,
             })) {
                 if (keys.length > 0) {
                     await redis.del(keys);
@@ -36,7 +36,18 @@ export const redisOperation = {
 
             return true;
         } catch (error) {
-            logError("Failed to delete data from redis", error);
+            logError(`Failed to delete Redis patterns: ${pattern}`, error);
+            return false;
+        }
+    },
+
+    // delete one known key
+    async del(key: string) {
+        try {
+            await redis.del(key);
+            return true;
+        } catch (error) {
+            logError(`Failed to delete Redis key: ${key}`, error);
             return false;
         }
     },

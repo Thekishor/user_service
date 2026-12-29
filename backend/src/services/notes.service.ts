@@ -45,7 +45,7 @@ export const createNoteService =
         }
 
         // Invalidate cached notes for this user
-        await redisOperation.del(`notes:all:${userId}:*`);
+        await redisOperation.delByPattern(`notes:all:${userId}:*`);
 
         return {
             notes: mapNotesToNoteResponse(createdNotes)
@@ -193,7 +193,7 @@ export const deleteNoteByIdService = async (
 
     // remove cache data
     await Promise.all([
-        redisOperation.del(`notes:all:${userId}:*`),
+        redisOperation.delByPattern(`notes:all:${userId}:*`),
         redisOperation.del(`notes:single:${userId}:${noteId}`),
     ]);
 

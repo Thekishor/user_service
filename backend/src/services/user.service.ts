@@ -139,7 +139,7 @@ export const deleteUser = async (userId: string, adminId: string) => {
 
         // Invalidate Redis cache after successful transaction
         const key = `users:all:${adminId}:*`;
-        await redisOperation.del(key);
+        await redisOperation.delByPattern(key);
 
     } finally {
         await session.endSession();

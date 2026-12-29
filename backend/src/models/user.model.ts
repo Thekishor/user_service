@@ -51,6 +51,13 @@ const userSchema = new mongoose.Schema({
     },
 }, {
     timestamps: true
-})
+});
+
+// compound index
+userSchema.index({
+    role: 1,
+    isAccountActive: 1,
+    createAt: -1
+});
 
 export const User = model("User", userSchema);

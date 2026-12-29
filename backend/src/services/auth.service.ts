@@ -93,7 +93,7 @@ export const register = async (data: RegisterDto, metadata: AuditMetadata) => {
 
     //delete cached data 
     const key = `users:all:*`;
-    await redisOperation.del(key);
+    await redisOperation.delByPattern(key);
 
     return {
         user: mapUserToUserResponse(createdUser)
@@ -161,7 +161,7 @@ export const verifyEmail =
 
         //delete cached data 
         const key = `users:all:*`;
-        await redisOperation.del(key);
+        await redisOperation.delByPattern(key);
 
         return {
             user: mapUserToUserResponse(updatedUser)
@@ -638,7 +638,7 @@ export const profileUpdate =
 
         //delete cached data 
         const key = `users:all:*`;
-        await redisOperation.del(key);
+        await redisOperation.delByPattern(key);
 
         return {
             user: mapUserToUserResponse(updatedUser),
