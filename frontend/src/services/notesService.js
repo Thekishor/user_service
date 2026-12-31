@@ -8,10 +8,6 @@ export const getAllNotes = async (params) => {
   return await axiosConfig.get(API_ENDPOINTS.NOTES, { params });
 };
 
-export const getNoteById = async (noteId) => {
-  return await axiosConfig.get(`${API_ENDPOINTS.NOTES}/${noteId}`);
-};
-
 export const deleteNoteById = async (noteId) => {
   return await axiosConfig.delete(`${API_ENDPOINTS.NOTES}/${noteId}`);
 };

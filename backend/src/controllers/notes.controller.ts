@@ -5,7 +5,6 @@ import {
     createNoteService,
     deleteNoteByIdService,
     getAllNotesService,
-    getNoteByIdService,
 } from "../services/notes.service.js";
 import { AppError } from "../utils/AppError.js";
 import { parseQuery } from "../utils/query.js";
@@ -64,31 +63,6 @@ export const getAllNotesHandler =
             });
         } catch (error) {
             logError("Failed to retrieve notes", error);
-            return next(error);
-        }
-    };
-
-export const getNoteByIdHandler =
-    async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            if (!req.user) {
-                throw new AppError("Unauthorized", 401, "UNAUTHORIZED");
-            }
-
-            const userId = req.user._id.toString();
-            const metadata = getRequestMetadata(req);
-            const noteId = req.params.id;
-
-            const { noteResponse } = await getNoteByIdService(noteId, metadata, userId);
-
-            return res.status(200).json({
-                status: "success",
-                message: "Note retrieved successfully",
-                note: noteResponse,
-            });
-
-        } catch (error) {
-            logError("Failed to retrieve note by ID", error);
             return next(error);
         }
     };

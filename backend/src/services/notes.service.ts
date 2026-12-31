@@ -138,46 +138,6 @@ export const getAllNotesService = async (
     return result;
 };
 
-export const getNoteByIdService = async (
-    noteId: string,
-    metadata: AuditMetadata,
-    userId: string
-) => {
-    if (!mongoose.Types.ObjectId.isValid(noteId)) {
-        throw new AppError("Invalid note ID format", 400, "INVALID_NOTE_ID");
-    }
-
-    const key = `notes:single:${userId}:${noteId}`;
-    const cached = await redisOperation.get(key);
-
-    if (cached) {
-        return JSON.parse(cached);
-    }
-
-    const note = await Note.findOne({ _id: noteId, userId });
-
-    if (!note) {
-        throw new AppError("Note not found", 404, "NOTE_NOT_FOUND");
-    }
-
-    await AuditLog.create({
-        action: AUDIT_ACTION.GET_NOTE,
-        user: userId,
-        resource: AUDIT_RESOURCE.NOTE,
-        resourceId: note._id,
-        ip: metadata.ipAddress,
-        userAgent: metadata.userAgent,
-    });
-
-    const result = {
-        noteResponse: mapNotesToNoteResponse(note),
-    };
-
-    await redisOperation.setEx(key, 300, JSON.stringify(result));
-
-    return result;
-};
-
 export const deleteNoteByIdService = async (
     noteId: string,
     metadata: AuditMetadata,
