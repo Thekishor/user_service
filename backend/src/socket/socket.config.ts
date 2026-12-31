@@ -8,6 +8,7 @@ interface ServerToClientEvents {
     "password:changed": () => void;
     "logout:all": () => void;
     "password:reset": () => void;
+    "notes:changed": () => void;
     "profile:updated": (user: ProfileUpdatedPayload) => void;
 }
 

@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { AuditLog, AuditMetadata } from "../models/auditLogSchema.model.js";
 import { Note } from "../models/note.model.js";
 import { NoteDto } from "../schema/model.schema.js";
+import { getIO } from "../socket/socket.js";
 import { INotes } from "../types/express";
 import { AppError } from "../utils/AppError.js";
 import { AUDIT_ACTION, AUDIT_RESOURCE } from "../utils/enum.values.js";
@@ -46,6 +47,10 @@ export const createNoteService =
 
         // Invalidate cached notes for this user
         await redisOperation.delByPattern(`notes:all:${userId}:*`);
+
+        // Notify all connected clients about the change in notes
+        const io = getIO();
+        io.to(`user:${userId}`).emit("notes:changed");
 
         return {
             notes: mapNotesToNoteResponse(createdNotes)
@@ -205,6 +210,10 @@ export const deleteNoteByIdService = async (
         ip: metadata.ipAddress,
         userAgent: metadata.userAgent,
     });
+
+    // Notify all connected clients about the change in notes
+    const io = getIO();
+    io.to(`user:${userId}`).emit("notes:changed");
 }
 
 export function mapNotesToNoteResponse(notes: INotes) {

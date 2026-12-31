@@ -1,29 +1,29 @@
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
 import {
-  Plus,
-  Search,
-  Trash2,
-  X,
-  Loader2,
-  FileText,
+  ArrowUpDown,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  FileText,
+  Loader2,
+  Plus,
+  Search,
   StickyNote,
-  ArrowUpDown,
+  Trash2,
+  X,
 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import Loading from "../components/Loading";
-import { handleApiError } from "../utils/handleApiError";
 import {
+  CARD_COLORS,
   createNote,
   deleteNoteById,
   getAllNotes,
-  getNoteById,
-  CARD_COLORS,
 } from "../services/notesService";
+import { socket } from "../socket/socket.js";
+import { handleApiError } from "../utils/handleApiError";
 
 const Notes = () => {
   const [notes, setNotes] = useState([]);
@@ -41,7 +41,7 @@ const Notes = () => {
   const [selectedNote, setSelectedNote] = useState(null);
   const [deleteId, setDeleteId] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [isViewingNote, setIsViewingNote] = useState(false);
+  const [debouncedSearch, setDebouncedSearch] = useState(search);
 
   const {
     register,
@@ -58,23 +58,48 @@ const Notes = () => {
     },
   });
 
+  // Listen for real-time note changes across open windows/devices
+  useEffect(() => {
+    const refresh = () => setReload((prev) => prev + 1);
+
+    socket.on("notes:changed", refresh);
+    socket.on("connect", refresh);
+
+    return () => {
+      socket.off("notes:changed", refresh);
+      socket.off("connect", refresh);
+    };
+  }, []);
+
+  // Debounce only the search text
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   // Get all notes
   useEffect(() => {
     let isActive = true;
 
-    const timer = setTimeout(async () => {
+    const fetchNotes = async () => {
       try {
         const res = await getAllNotes({
           page,
           limit: 9,
-          search: search.trim(),
+          search: debouncedSearch,
           sortBy,
           sortOrder,
         });
 
         if (!isActive) return;
 
-        setNotes(res.data?.notes || []);
+        const fetchedNotes = res.data?.notes || [];
+        if (fetchedNotes.length === 0 && page > 1) {
+          setPage((prev) => prev - 1);
+          return;
+        }
+
+        setNotes(fetchedNotes);
         setTotalNotes(res.data?.totalNotes || 0);
         setTotalPages(res.data?.totalPages || 0);
       } catch (error) {
@@ -84,13 +109,14 @@ const Notes = () => {
       } finally {
         if (isActive) setLoading(false);
       }
-    }, 300);
+    };
+
+    void fetchNotes();
 
     return () => {
       isActive = false;
-      clearTimeout(timer);
     };
-  }, [page, search, sortBy, sortOrder, reload]);
+  }, [page, debouncedSearch, sortBy, sortOrder, reload]);
 
   // Create note
   const onSubmit = async (data) => {
@@ -114,27 +140,14 @@ const Notes = () => {
 
       reset();
       setShowForm(false);
-      setPage(1);
-      setReload((prev) => prev + 1);
+      if (page !== 1) {
+        setPage(1);
+      } else if (!socket.connected) {
+        setReload((prev) => prev + 1);
+      }
     } catch (error) {
       const message = handleApiError(error, setError);
       if (message) toast.error(message);
-    }
-  };
-
-  // View note
-  const handleViewNote = async (id) => {
-    setIsViewingNote(true);
-    setSelectedNote(null);
-
-    try {
-      const res = await getNoteById(id);
-      setSelectedNote(res.data?.note || null);
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to load note");
-      setSelectedNote(null);
-    } finally {
-      setIsViewingNote(false);
     }
   };
 
@@ -152,7 +165,7 @@ const Notes = () => {
 
       if (notes.length === 1 && page > 1) {
         setPage((prev) => prev - 1);
-      } else {
+      } else if (!socket.connected) {
         setReload((prev) => prev + 1);
       }
     } catch (error) {
@@ -453,7 +466,7 @@ const Notes = () => {
               <div className="flex items-start justify-between gap-3">
                 <button
                   type="button"
-                  onClick={() => void handleViewNote(note.id)}
+                  onClick={() => setSelectedNote(note)}
                   className="min-w-0 flex-1 text-left"
                 >
                   <h3 className="line-clamp-1 text-base font-semibold text-slate-900">
@@ -474,7 +487,7 @@ const Notes = () => {
               {/* Card Content */}
               <button
                 type="button"
-                onClick={() => void handleViewNote(note.id)}
+                onClick={() => setSelectedNote(note)}
                 className="mt-3 flex-1 text-left"
               >
                 <p className="line-clamp-4 whitespace-pre-line text-sm leading-6 text-slate-600">
@@ -538,100 +551,87 @@ const Notes = () => {
       )}
 
       {/* View Note Modal */}
-      {(isViewingNote || selectedNote) && (
+      {selectedNote && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
           <div
             className={`w-full max-w-lg overflow-hidden rounded-2xl border shadow-2xl ${
-              selectedNote
-                ? (CARD_COLORS[selectedNote.color] || CARD_COLORS.white)
-                    .className
-                : "border-slate-200 bg-white"
+              (CARD_COLORS[selectedNote.color] || CARD_COLORS.white).className
             }`}
           >
-            {isViewingNote && (
-              <div className="flex flex-col items-center justify-center py-16">
-                <Loader2 className="animate-spin text-indigo-600" size={28} />
-                <p className="mt-3 text-sm text-slate-500">Loading note...</p>
+            {/* Header */}
+            <div className="flex items-start justify-between gap-4 border-b border-black/10 p-5">
+              <div className="min-w-0">
+                <p className="mb-1 text-xs font-medium uppercase tracking-wider text-slate-500">
+                  Note details
+                </p>
+
+                <h2 className="wrap-break-word text-xl font-bold text-slate-900">
+                  {selectedNote.title}
+                </h2>
               </div>
-            )}
-            {selectedNote && (
-              <>
-                {/* Header */}
-                <div className="flex items-start justify-between gap-4 border-b border-black/10 p-5">
-                  <div className="min-w-0">
-                    <p className="mb-1 text-xs font-medium uppercase tracking-wider text-slate-500">
-                      Note details
-                    </p>
 
-                    <h2 className="wrap-break-word text-xl font-bold text-slate-900">
-                      {selectedNote.title}
-                    </h2>
-                  </div>
+              <button
+                type="button"
+                onClick={() => setSelectedNote(null)}
+                className="shrink-0 rounded-lg p-2 text-slate-500 transition hover:bg-black/5 hover:text-slate-900"
+                aria-label="Close note"
+              >
+                <X size={19} />
+              </button>
+            </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setSelectedNote(null)}
-                    className="shrink-0 rounded-lg p-2 text-slate-500 transition hover:bg-black/5 hover:text-slate-900"
-                    aria-label="Close note"
-                  >
-                    <X size={19} />
-                  </button>
-                </div>
+            {/* Content */}
+            <div className="max-h-[60vh] overflow-y-auto p-5">
+              <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
+                {selectedNote.content}
+              </p>
 
-                {/* Content */}
-                <div className="max-h-[60vh] overflow-y-auto p-5">
-                  <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
-                    {selectedNote.content}
+              {/* Tags */}
+              {selectedNote.tags?.length > 0 && (
+                <div className="mt-6 border-t border-black/10 pt-4">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Tags
                   </p>
 
-                  {/* Tags */}
-                  {selectedNote.tags?.length > 0 && (
-                    <div className="mt-6 border-t border-black/10 pt-4">
-                      <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        Tags
-                      </p>
-
-                      <div className="flex flex-wrap gap-2">
-                        {selectedNote.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded-lg bg-black/5 px-3 py-1.5 text-xs font-medium text-slate-700"
-                          >
-                            #{tag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Created Date */}
-                  <div className="mt-5 flex items-center gap-2 text-xs text-slate-500">
-                    <CalendarDays size={14} />
-                    {new Date(selectedNote.createdAt).toLocaleDateString()}
+                  <div className="flex flex-wrap gap-2">
+                    {selectedNote.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-lg bg-black/5 px-3 py-1.5 text-xs font-medium text-slate-700"
+                      >
+                        #{tag}
+                      </span>
+                    ))}
                   </div>
                 </div>
+              )}
 
-                {/* Footer */}
-                <div className="flex justify-end gap-2 border-t border-black/10 p-4">
-                  <button
-                    type="button"
-                    onClick={() => setDeleteId(selectedNote.id)}
-                    className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
-                  >
-                    <Trash2 size={15} />
-                    Delete
-                  </button>
+              {/* Created Date */}
+              <div className="mt-5 flex items-center gap-2 text-xs text-slate-500">
+                <CalendarDays size={14} />
+                {new Date(selectedNote.createdAt).toLocaleDateString()}
+              </div>
+            </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setSelectedNote(null)}
-                    className="rounded-xl bg-slate-900 px-5 py-2 text-sm font-medium text-white transition hover:bg-slate-700"
-                  >
-                    Close
-                  </button>
-                </div>
-              </>
-            )}
+            {/* Footer */}
+            <div className="flex justify-end gap-2 border-t border-black/10 p-4">
+              <button
+                type="button"
+                onClick={() => setDeleteId(selectedNote.id)}
+                className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
+              >
+                <Trash2 size={15} />
+                Delete
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSelectedNote(null)}
+                className="rounded-xl bg-slate-900 px-5 py-2 text-sm font-medium text-white transition hover:bg-slate-700"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}
