@@ -1,5 +1,5 @@
 import { useAuth } from "../context/AppContext";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { InputField } from "../components/InputField";
 import { useForm } from "react-hook-form";
 import { User, LoaderCircle, Camera } from "lucide-react";
@@ -20,6 +20,7 @@ const Profile = () => {
     register,
     handleSubmit,
     setError,
+    reset,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(profileSchema),
@@ -30,6 +31,15 @@ const Profile = () => {
       image: "",
     },
   });
+
+  useEffect(() => {
+    if (!isEditing) {
+      reset({
+        fullName: user?.fullName || "",
+        image: "",
+      });
+    }
+  }, [user?.fullName, isEditing, reset]);
 
   const onSubmit = async (data) => {
     setErrorResponse("");

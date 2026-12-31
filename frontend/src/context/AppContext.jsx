@@ -112,12 +112,20 @@ export const AppContextProvider = ({ children }) => {
   useEffect(() => {
     if (!isLoggedIn) return;
 
+    const handleProfileUpdated = (updatedUser) => {
+      if (updatedUser) {
+        setUser(updatedUser);
+      }
+    };
+
     const events = ["logout:all", "password:changed", "password:reset"];
     events.forEach((name) => socket.on(name, clearAuth));
+    socket.on("profile:updated", handleProfileUpdated);
     socket.connect();
 
     return () => {
       events.forEach((name) => socket.off(name, clearAuth));
+      socket.off("profile:updated", handleProfileUpdated);
       socket.disconnect();
     };
   }, [isLoggedIn, clearAuth]);

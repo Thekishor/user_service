@@ -41,6 +41,19 @@ interface TokenInfo {
     expires: number
 }
 
+export interface ProfileUpdatedPayload {
+    id: Types.ObjectId | string;
+    fullName: string;
+    email: string;
+    phone: string;
+    role: string;
+    isEmailVerified: boolean;
+    isAccountActive: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+    imageUrl: string | null;
+}
+
 declare module "express-serve-static-core" {
     interface Request {
         user?: IUser,

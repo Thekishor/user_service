@@ -1,4 +1,5 @@
 import { Server } from "socket.io";
+import type { ProfileUpdatedPayload } from "../types/express.d.ts";
 
 interface ClientToServerEvents { }
 
@@ -7,6 +8,7 @@ interface ServerToClientEvents {
     "password:changed": () => void;
     "logout:all": () => void;
     "password:reset": () => void;
+    "profile:updated": (user: ProfileUpdatedPayload) => void;
 }
 
 interface SocketData {

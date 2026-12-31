@@ -648,12 +648,15 @@ export const profileUpdate =
         const key = `users:all:*`;
         await redisOperation.delByPattern(key);
 
-        // Notify all admins about the change in users
+        const userResponse = mapUserToUserResponse(updatedUser);
+
+        // Notify all admins and the user's connected devices
         const io = getIO();
         io.to("admins").emit("users:changed");
+        io.to(`user:${userInfo._id}`).emit("profile:updated", userResponse);
 
         return {
-            user: mapUserToUserResponse(updatedUser),
+            user: userResponse,
         };
     }
 
