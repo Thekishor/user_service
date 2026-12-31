@@ -6,17 +6,17 @@ import {
   useMemo,
   useState,
 } from "react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { authChannel } from "../services/authChannel";
 import {
   logoutUser,
   logoutUserFromAllDevices,
   refreshToken,
 } from "../services/authService";
-import { io } from "socket.io-client";
-import { useNavigate } from "react-router-dom";
-import { clearToken, getToken, setToken } from "../services/token.manager";
 import { setAuthExpiredHandler } from "../services/axios.interceptors";
-import { authChannel } from "../services/authChannel";
-import { toast } from "sonner";
+import { clearToken, setToken } from "../services/token.manager";
+import { socket } from "../socket/socket.js";
 
 const AppContext = createContext();
 
@@ -54,9 +54,7 @@ export const AppContextProvider = ({ children }) => {
   // event listener setup
   useEffect(() => {
     const handleMessage = (event) => {
-      if (event.data?.type === "LOGOUT") {
-        clearAuth();
-      }
+      if (event.data?.type === "LOGOUT") clearAuth();
     };
 
     // wait for a message from another tab
@@ -66,7 +64,7 @@ export const AppContextProvider = ({ children }) => {
       // removes listener during cleanup
       authChannel.removeEventListener("message", handleMessage);
     };
-  });
+  }, [clearAuth]);
 
   useEffect(() => {
     setAuthExpiredHandler(() => {
@@ -99,35 +97,30 @@ export const AppContextProvider = ({ children }) => {
       toast.success("Logged out from all devices successfully");
     } catch (error) {
       console.error("Logout failed:", error);
+      toast.error("Could not log out other devices");
     } finally {
       clearAuth();
+      authChannel.postMessage({
+        type: "LOGOUT",
+      });
     }
   }, [clearAuth]);
 
-  //socket.io logout from all devices
+  // when the server forces logout
+  const isLoggedIn = Boolean(user);
+
   useEffect(() => {
-    const token = getToken();
+    if (!isLoggedIn) return;
 
-    if (!token) return;
-
-    const socket = io(import.meta.env.VITE_API_URL, {
-      auth: {
-        token,
-      },
-    });
-
-    const handleForceLogout = () => {
-      clearAuth();
-    };
-
-    socket.on("logout-all", handleForceLogout);
-    socket.on("password-changed", handleForceLogout);
-    socket.on("password-reset", handleForceLogout);
+    const events = ["logout:all", "password:changed", "password:reset"];
+    events.forEach((name) => socket.on(name, clearAuth));
+    socket.connect();
 
     return () => {
+      events.forEach((name) => socket.off(name, clearAuth));
       socket.disconnect();
     };
-  }, [clearAuth]);
+  }, [isLoggedIn, clearAuth]);
 
   const value = useMemo(
     () => ({

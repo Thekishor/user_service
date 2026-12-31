@@ -1,23 +1,26 @@
-import { Server, Socket } from "socket.io";
+import { Socket } from "socket.io";
 import logger from "../config/logger.js";
+import { AppServer } from "./socket.config.js";
 
 export class SocketHandler {
 
     // listening (io is the whole Socket.IO Server)
     // socket is one client's connection
-    public static register(io: Server): void {
+    public static register(io: AppServer): void {
         // server: a new client connected
         io.on("connection", async (socket: Socket) => {
             logger.info(`Client connected: ${socket.id}`);
 
             // all devices belonging to user are in the same room.
             const userId = socket.data.userId;
-            logger.info(`User ${userId} joined room user:${userId}`);
-            void socket.join(`user:${userId}`);
+            logger.info(`User connected: ${userId}, Socket ID: ${socket.id}`);
+            await socket.join(`user:${userId}`);
 
-            // how many clients are connected to the room
-            const sockets = await io.in(`user:${userId}`).fetchSockets();
-            logger.info(`Number of clients connected to room user:${userId}: ${sockets.length}`);
+            // if the user is an admin, join the admins room
+            if (socket.data.role === "admin") {
+                await socket.join("admins");
+                logger.info(`Admin connected or joined in room admins: ${socket.id}`);
+            }
 
             this.handleError(socket);
             this.handleDisconnect(socket);
@@ -32,8 +35,8 @@ export class SocketHandler {
     }
 
     private static handleDisconnect(socket: Socket): void {
-        socket.on("disconnect", () => {
-            logger.info(`Client disconnected: ${socket.id}`);
+        socket.on("disconnect", (reason) => {
+            logger.info(`Client disconnected: ${socket.id}`, reason);
         });
     }
 }

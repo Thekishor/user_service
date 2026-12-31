@@ -95,6 +95,10 @@ export const register = async (data: RegisterDto, metadata: AuditMetadata) => {
     const key = `users:all:*`;
     await redisOperation.delByPattern(key);
 
+    // Notify all admins about the change in users
+    const io = getIO();
+    io.to("admins").emit("users:changed");
+
     return {
         user: mapUserToUserResponse(createdUser)
     };
@@ -162,6 +166,10 @@ export const verifyEmail =
         //delete cached data 
         const key = `users:all:*`;
         await redisOperation.delByPattern(key);
+
+        // Notify all admins about the change in users
+        const io = getIO();
+        io.to("admins").emit("users:changed");
 
         return {
             user: mapUserToUserResponse(updatedUser)
@@ -395,7 +403,7 @@ export const logoutAll = async (userId: string, metadata: AuditMetadata) => {
 
     // socket events to notify all connected devices
     const io = getIO();
-    io.to(`user:${userId}`).emit("logout-all");
+    io.to(`user:${userId}`).emit("logout:all");
 
     await AuditLog.create({
         action: AUDIT_ACTION.LOGOUT_ALL,
@@ -538,7 +546,7 @@ export const resetPassword =
 
         // socket io to send events
         const io = getIO();
-        io.to(`user:${user._id}`).emit("password-reset");
+        io.to(`user:${user._id}`).emit("password:reset");
 
         await AuditLog.create({
             action: AUDIT_ACTION.RESET_PASSWORD,
@@ -590,7 +598,7 @@ export const changePassword =
 
         // Notify all connected devices
         const io = getIO();
-        io.to(`user:${userId}`).emit("password-changed");
+        io.to(`user:${userId}`).emit("password:changed");
 
         await AuditLog.create({
             action: AUDIT_ACTION.PASSWORD_CHANGED,
@@ -639,6 +647,10 @@ export const profileUpdate =
         //delete cached data 
         const key = `users:all:*`;
         await redisOperation.delByPattern(key);
+
+        // Notify all admins about the change in users
+        const io = getIO();
+        io.to("admins").emit("users:changed");
 
         return {
             user: mapUserToUserResponse(updatedUser),

@@ -9,8 +9,8 @@ import { createRateLimiters } from "./config/rate-limiter.js";
 import { connectRedis, disconnectRedis } from "./config/redis.config.js";
 import "./jobs/scheduler.js";
 import "./queues/email.worker.js";
+import { SocketHandler } from "./socket/socket.handler.js";
 import { initializeSocket } from "./socket/socket.js";
-import { SocketHandler } from "./socket/SocketHandler.js";
 
 dns.setServers(['8.8.8.8', '1.1.1.1']);
 

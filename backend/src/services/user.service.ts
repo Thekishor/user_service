@@ -4,6 +4,7 @@ import { EmailVerification } from "../models/emailverification.model.js";
 import { PasswordReset } from "../models/passwordreset.model.js";
 import { Session } from "../models/session.model.js";
 import { User } from "../models/user.model.js";
+import { getIO } from "../socket/socket.js";
 import { AppError } from "../utils/AppError.js";
 import { AUDIT_ACTION, AUDIT_RESOURCE } from "../utils/enum.values.js";
 import { redisOperation } from "../utils/redis.operation.js";
@@ -36,38 +37,37 @@ export const getUsersService = async (
         })
     };
 
-    // getting all users with total
-    const allUsers = await User.find(
-        filter,
-        {
-            fullName: 1,
-            email: 1,
-            phone: 1,
-            role: 1,
-            isEmailVerified: 1,
-            isAccountActive: 1,
-            createdAt: 1
-        }
-    )
-        .sort(orderBy)
-        .skip(skip)
-        .limit(limit);
-
-    // getting active users count
-    const validUsers = await User.countDocuments({ role: "user", isAccountActive: true });
-
-    // getting inactive users count
-    const invalidUsers = await User.countDocuments({ role: "user", isAccountActive: false });
-
-    // email unverified users count
-    const unverifiedUsers = await User.countDocuments({ role: "user", isEmailVerified: false });
+    // getting all users with total and status counts
+    const [allUsers, totalUsers, validUsers, invalidUsers, unverifiedUsers] = await Promise.all([
+        User.find(
+            filter,
+            {
+                fullName: 1,
+                email: 1,
+                phone: 1,
+                role: 1,
+                isEmailVerified: 1,
+                isAccountActive: 1,
+                createdAt: 1
+            }
+        )
+            .sort(orderBy)
+            .skip(skip)
+            .limit(limit),
+        User.countDocuments(filter),
+        User.countDocuments({ role: "user", isAccountActive: true }),
+        User.countDocuments({ role: "user", isAccountActive: false }),
+        User.countDocuments({ role: "user", isEmailVerified: false }),
+    ]);
 
     if (!allUsers || allUsers.length === 0) {
-        return [];
-    }
-
-    if (validUsers === 0 && invalidUsers === 0 && unverifiedUsers === 0) {
-        return [];
+        return {
+            users: [],
+            totalUsers,
+            activeUsers: validUsers,
+            inactiveUsers: invalidUsers,
+            unverifiedUsers,
+        };
     }
 
     const users = allUsers.map(user => ({
@@ -90,7 +90,6 @@ export const getUsersService = async (
         userAgent: metadata.userAgent
     });
 
-    const totalUsers = users.length;
     const activeUsers = validUsers;
     const inactiveUsers = invalidUsers;
 
@@ -130,16 +129,20 @@ export const deleteUser = async (userId: string, adminId: string) => {
                 throw new AppError("User not found", 404, "USER_NOT_FOUND");
             };
 
-            await AuditLog.deleteMany({ userId }).session(session);
-            await EmailVerification.deleteOne({ userId }).session(session);
-            await PasswordReset.deleteOne({ userId }).session(session);
-            await Session.deleteMany({ userId }).session(session);
+            await AuditLog.deleteMany({ user: userId }).session(session);
+            await EmailVerification.deleteOne({ user: userId }).session(session);
+            await PasswordReset.deleteOne({ user: userId }).session(session);
+            await Session.deleteMany({ user: userId }).session(session);
             await User.deleteOne({ _id: userId }).session(session);
         });
 
         // Invalidate Redis cache after successful transaction
-        const key = `users:all:${adminId}:*`;
+        const key = `users:all:*`;
         await redisOperation.delByPattern(key);
+
+        // Notify all admins about the change in users
+        const io = getIO();
+        io.to("admins").emit("users:changed");
 
     } finally {
         await session.endSession();

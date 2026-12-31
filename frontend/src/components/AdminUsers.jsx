@@ -1,8 +1,9 @@
+import { LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import Loading from "../components/Loading";
-import { LoaderCircle } from "lucide-react";
-import { getAllUsers, deleteUser } from "../services/authService";
+import { deleteUser, getAllUsers } from "../services/authService";
+import { socket } from "../socket/socket.js";
 
 const AdminUsers = () => {
   const [loading, setLoading] = useState(true);
@@ -15,6 +16,7 @@ const AdminUsers = () => {
   const [sortBy, setSortBy] = useState("createdAt");
   const [sortOrder, setSortOrder] = useState("-1");
   const [isDeleting, setIsDeleting] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const [usersData, setUsersData] = useState({
     users: [],
@@ -37,7 +39,23 @@ const AdminUsers = () => {
     return () => clearTimeout(timer);
   }, [search]);
 
+  // listen for changes
   useEffect(() => {
+    const refresh = () => setRefreshKey((key) => key + 1);
+
+    socket.on("users:changed", refresh);
+    // catch changes missed while offline
+    socket.on("connect", refresh);
+
+    return () => {
+      socket.off("users:changed", refresh);
+      socket.off("connect", refresh);
+    };
+  }, []);
+
+  useEffect(() => {
+    let ignore = false;
+
     const allUsers = async () => {
       try {
         const response = await getAllUsers({
@@ -48,16 +66,21 @@ const AdminUsers = () => {
           sortOrder,
         });
 
-        setUsersData(response.data);
+        if (!ignore) setUsersData(response.data);
       } catch (error) {
-        toast.error(error.message);
+        if (!ignore) toast.error(error.message);
       } finally {
-        setLoading(false);
+        if (!ignore) setLoading(false);
       }
     };
 
     void allUsers();
-  }, [page, limit, debouncedSearch, sortBy, sortOrder]);
+
+    return () => {
+      // an older request must not overwrite a newer one
+      ignore = true;
+    };
+  }, [page, limit, debouncedSearch, sortBy, sortOrder, refreshKey]);
 
   if (loading) {
     return <Loading />;
@@ -68,13 +91,11 @@ const AdminUsers = () => {
       setIsDeleting(true);
       await deleteUser(userId);
 
-      setUsersData((prev) => ({
-        ...prev,
-        users: prev.users.filter((user) => user.id !== userId),
-        totalUsers: prev.totalUsers - 1,
-        activeUsers: prev.activeUsers - 1,
-      }));
-
+      if (usersData.users.length === 1 && page > 1) {
+        setPage((p) => p - 1);
+      } else if (!socket.connected) {
+        setRefreshKey((key) => key + 1);
+      }
       setSelectedUser(null);
 
       toast.success("User deleted successfully");
